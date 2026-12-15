@@ -262,6 +262,16 @@ html.view-transition-active #root * {
   isolation: isolate;
 }
 
+.checkout-field-label {
+  display: inline-block;
+  transform: translateY(0);
+  transition: transform var(--motion-duration-fast) var(--motion-ease-reveal);
+}
+
+.checkout-field-group:focus-within > .checkout-field-label {
+  transform: translateY(-2px);
+}
+
 .checkout-control-wrap::after {
   position: absolute;
   z-index: 1;

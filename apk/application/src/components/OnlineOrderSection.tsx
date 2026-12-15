@@ -502,8 +502,8 @@ export function OnlineOrderSection({
           )}
 
           <div className="mt-4 space-y-3">
-            <div>
-              <label htmlFor="ord-name" className="block text-xs font-semibold text-text-sub">
+            <div className="checkout-field-group">
+              <label htmlFor="ord-name" className="checkout-field-label block text-xs font-semibold text-text-sub">
                 Nama Lengkap *
               </label>
               <div className="checkout-control-wrap mt-1">
@@ -523,8 +523,8 @@ export function OnlineOrderSection({
               </div>
             </div>
 
-            <div>
-              <label htmlFor="ord-biz" className="block text-xs font-semibold text-text-sub">
+            <div className="checkout-field-group">
+              <label htmlFor="ord-biz" className="checkout-field-label block text-xs font-semibold text-text-sub">
                 Nama Usaha / Toko *
               </label>
               <div className="checkout-control-wrap mt-1">
@@ -545,8 +545,8 @@ export function OnlineOrderSection({
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="ord-phone" className="block text-xs font-semibold text-text-sub">
+              <div className="checkout-field-group">
+                <label htmlFor="ord-phone" className="checkout-field-label block text-xs font-semibold text-text-sub">
                   No. WhatsApp Kamu *
                 </label>
                 <div className="checkout-control-wrap mt-1">
@@ -565,8 +565,8 @@ export function OnlineOrderSection({
                   )}
                 </div>
               </div>
-              <div>
-                <label htmlFor="ord-email" className="block text-xs font-semibold text-text-sub">
+              <div className="checkout-field-group">
+                <label htmlFor="ord-email" className="checkout-field-label block text-xs font-semibold text-text-sub">
                   Email Kirim File ZIP *
                 </label>
                 <div className="checkout-control-wrap mt-1">
@@ -603,8 +603,8 @@ export function OnlineOrderSection({
               </select>
             </div>
 
-            <div>
-              <label htmlFor="ord-notes" className="block text-xs font-semibold text-text-sub">
+            <div className="checkout-field-group">
+              <label htmlFor="ord-notes" className="checkout-field-label block text-xs font-semibold text-text-sub">
                 Catatan Tambahan (Opsional)
               </label>
               <div className="checkout-control-wrap mt-1">
