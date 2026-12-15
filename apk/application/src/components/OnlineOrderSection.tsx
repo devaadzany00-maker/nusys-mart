@@ -21,6 +21,7 @@ import type { AddonKey, CartItem, ProductId, SavedOrderRecord, TierKey } from '.
 import { ProductRealIcon } from './ProductRealIcon'
 import { CheckoutProgress } from './ProgressIndicators'
 import { SwipeActionRow } from './SwipeActionRow'
+import { HoldToConfirmButton } from './HoldToConfirmButton'
 
 export function OnlineOrderSection({
   cart,
@@ -224,18 +225,15 @@ export function OnlineOrderSection({
                           >
                             <Bookmark aria-hidden="true" className="h-4 w-4" />
                           </button>
-                          <button
-                            aria-label={`Hapus ${prod.name} dari pesanan`}
-                            className="swipe-action-button text-danger-text"
-                            onClick={() => {
+                          <HoldToConfirmButton
+                            label={`hapus ${prod.name} dari pesanan`}
+                            onConfirm={() => {
                               close();
                               onRemoveItem(item.productId);
                             }}
-                            title="Hapus dari pesanan"
-                            type="button"
                           >
                             <Trash2 aria-hidden="true" className="h-4 w-4" />
-                          </button>
+                          </HoldToConfirmButton>
                         </>
                       )}
                       label={prod.name}
@@ -347,18 +345,15 @@ export function OnlineOrderSection({
                         >
                           <ExternalLink aria-hidden="true" className="h-4 w-4" />
                         </a>
-                        <button
-                          aria-label={`Hapus draf ${rec.orderCode}`}
-                          className="swipe-action-button text-danger-text"
-                          onClick={() => {
+                        <HoldToConfirmButton
+                          label={`hapus draf ${rec.orderCode}`}
+                          onConfirm={() => {
                             close();
                             setHistory(removeOrderHistory(rec.orderCode));
                           }}
-                          title="Hapus draf"
-                          type="button"
                         >
                           <Trash2 aria-hidden="true" className="h-4 w-4" />
-                        </button>
+                        </HoldToConfirmButton>
                       </>
                     )}
                     label={`draf ${rec.orderCode}`}

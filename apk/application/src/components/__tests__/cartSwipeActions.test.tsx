@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OnlineOrderSection } from "../OnlineOrderSection";
 import { saveOrderHistory } from "../../lib/orderEngine";
@@ -31,6 +31,7 @@ describe("Cart and order history swipe actions", () => {
   });
 
   it("reveals draft actions and removes a selected local order", () => {
+    vi.useFakeTimers();
     saveOrderHistory({
       orderCode: "ORD-20261215-1234",
       createdAt: "2026-12-15T00:00:00.000Z",
@@ -44,9 +45,13 @@ describe("Cart and order history swipe actions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Tampilkan tindakan untuk draf ORD-20261215-1234/i }));
     expect(screen.getByRole("link", { name: /Buka draf ORD-20261215-1234 di WhatsApp/i })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Hapus draf ORD-20261215-1234/i }));
+    const holdButton = screen.getByRole("button", { name: /Tahan untuk hapus draf ORD-20261215-1234/i });
+    fireEvent.pointerDown(holdButton, { pointerId: 1 });
+    act(() => vi.advanceTimersByTime(900));
+    act(() => vi.advanceTimersByTime(180));
 
     expect(window.localStorage.getItem("alursuite_order_history_v1")).toBe("[]");
     expect(screen.queryByText("ORD-20261215-1234")).toBeNull();
+    vi.useRealTimers();
   });
 });

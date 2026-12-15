@@ -401,6 +401,41 @@ html.view-transition-active #root * {
   background-color: rgb(var(--surface));
 }
 
+.hold-confirm-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-right: 1px solid rgb(var(--border));
+  cursor: pointer;
+}
+
+.hold-confirm-fill {
+  position: absolute;
+  inset: 3px;
+  z-index: 1;
+  border-radius: 50%;
+  background-color: rgb(var(--danger-soft));
+  clip-path: circle(0% at 50% 50%);
+  pointer-events: none;
+}
+
+.hold-confirm-icon {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.hold-confirm-button.is-confirmed .hold-confirm-fill {
+  clip-path: circle(100% at 50% 50%);
+}
+
+.hold-confirm-button.is-confirmed .hold-confirm-icon {
+  color: rgb(var(--success-text));
+}
+
 .swipe-action-row :focus-visible {
   position: relative;
   z-index: 4;
