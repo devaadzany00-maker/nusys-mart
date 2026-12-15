@@ -1,0 +1,474 @@
+import { useState, type FormEvent } from 'react'
+import { Check, Copy, Layers, MessageCircle, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import {
+  PRODUCTS_CATALOG,
+  STORE_ADDONS,
+  STORE_PHONE_DISPLAY,
+  TIER_META,
+} from '../data/productsCatalog'
+import {
+  buildStoreOrderWhatsAppUrl,
+  calculateCartTotals,
+  formatRupiah,
+  generateOrderCode,
+  getProductById,
+  readOrderHistory,
+  saveOrderHistory,
+} from '../lib/orderEngine'
+import { checkoutFormSchema } from '../lib/validators'
+import type { AddonKey, CartItem, ProductId, SavedOrderRecord, TierKey } from '../types/store'
+import { ProductRealIcon } from './ProductRealIcon'
+
+export function OnlineOrderSection({
+  cart,
+  addons,
+  onAddOrUpdateItem,
+  onRemoveItem,
+  onToggleAddon,
+  onSelectBundleAll,
+}: {
+  cart: CartItem[]
+  addons: AddonKey[]
+  onAddOrUpdateItem: (productId: ProductId, tier: TierKey) => void
+  onRemoveItem: (productId: ProductId) => void
+  onToggleAddon: (addon: AddonKey) => void
+  onSelectBundleAll: (tier: TierKey) => void
+}) {
+  const [customerName, setCustomerName] = useState('')
+  const [businessName, setBusinessName] = useState('')
+  const [customerPhone, setCustomerPhone] = useState('')
+  const [customerEmail, setCustomerEmail] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState<'qris' | 'transfer_bank'>('qris')
+  const [notes, setNotes] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [lastOrder, setLastOrder] = useState<{ code: string; url: string; message: string } | null>(null)
+  const [history, setHistory] = useState<SavedOrderRecord[]>(() => readOrderHistory())
+
+  const totals = calculateCartTotals(cart, addons)
+
+  const validateAndBuildOrder = () => {
+    setError(null)
+    if (cart.length === 0) {
+      setError('Pilih minimal 1 aplikasi terlebih dahulu sebelum mengirim pesanan.')
+      return null
+    }
+    const parsed = checkoutFormSchema.safeParse({
+      customerName,
+      businessName,
+      customerPhone,
+      customerEmail,
+      paymentMethod,
+      notes,
+    })
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? 'Periksa kembali data pemesan.')
+      return null
+    }
+    const code = generateOrderCode()
+    const built = buildStoreOrderWhatsAppUrl(code, parsed.data, cart, addons)
+    const itemSummary = cart
+      .map((c) => `${getProductById(c.productId).name} (${c.tier})`)
+      .join(', ')
+    const nextHistory = saveOrderHistory({
+      orderCode: code,
+      createdAt: new Date().toISOString(),
+      customerName: parsed.data.customerName,
+      businessName: parsed.data.businessName,
+      itemSummary,
+      grandTotal: built.totals.grandTotal,
+      waUrl: built.url,
+    })
+    setHistory(nextHistory)
+    setLastOrder({ code, url: built.url, message: built.message })
+    return { code, ...built }
+  }
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    const result = validateAndBuildOrder()
+    if (!result) return
+    window.open(result.url, '_blank', 'noopener,noreferrer')
+  }
+
+  const handleCopyOnly = async () => {
+    const result = validateAndBuildOrder()
+    if (!result) return
+    try {
+      await navigator.clipboard.writeText(result.message)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2500)
+    } catch {
+      setError('Browser tidak mengizinkan salin otomatis. Silakan klik tombol WhatsApp langsung.')
+    }
+  }
+
+  return (
+    <section id="pesan-online" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="mono-label text-primary-accent">Pemesanan Online Langsung</p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-text-main sm:text-3xl">
+            Atur Keranjang &amp; Kirim Pesanan ke WhatsApp {STORE_PHONE_DISPLAY}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-text-sub">
+            Susun satu atau beberapa aplikasi yang kamu butuhkan. Diskon bundling 15% (3-6 aplikasi) atau 25% (7 aplikasi) langsung terhitung otomatis.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onSelectBundleAll('standar')}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-primary/40 bg-primary-soft px-4 py-2 text-xs font-bold text-primary-text hover:opacity-95"
+        >
+          <Layers className="h-4 w-4" />
+          Pilih Semua 7 Aplikasi (-25%)
+        </button>
+      </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Kolom Kiri: Keranjang & Tambahan */}
+        <div className="space-y-5 lg:col-span-7">
+          <div className="rounded-2xl border border-border bg-surface p-5 card-elevated">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="flex items-center gap-2 text-base font-bold text-text-main">
+                <ShoppingBag className="h-4 w-4 text-primary-accent" />
+                Aplikasi di Pesanan Kamu ({cart.length})
+              </h3>
+              <span className="font-mono text-xs text-muted">
+                {totals.bundleDiscountRate > 0
+                  ? `Diskon ${Math.round(totals.bundleDiscountRate * 100)}% aktif`
+                  : 'Tambah 3 aplikasi untuk hemat 15%'}
+              </span>
+            </div>
+
+            {cart.length === 0 ? (
+              <div className="mt-4 rounded-xl border border-dashed border-border bg-bg p-5 text-center">
+                <p className="text-sm text-text-sub">Keranjang masih kosong. Pilih aplikasi cepat di bawah:</p>
+                <div className="mt-3 flex flex-wrap justify-center gap-2">
+                  {PRODUCTS_CATALOG.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => onAddOrUpdateItem(p.id, 'standar')}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-surface-2"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-primary-accent" />
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {cart.map((item) => {
+                  const prod = getProductById(item.productId)
+                  return (
+                    <div
+                      key={item.productId}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-bg p-3.5"
+                    >
+                      <div className="flex items-center gap-3">
+                        <ProductRealIcon icon={prod.icon} className="h-10 w-10 rounded-lg" />
+                        <div>
+                          <p className="text-sm font-bold text-text-main">{prod.name}</p>
+                          <p className="text-xs text-muted">{prod.sectorLabel}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <select
+                          aria-label={`Pilih paket ${prod.name}`}
+                          value={item.tier}
+                          onChange={(e) => onAddOrUpdateItem(item.productId, e.target.value as TierKey)}
+                          className="min-h-[40px] rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-text-main"
+                        >
+                          {(['hemat', 'standar', 'lengkap'] as TierKey[]).map((t) => (
+                            <option key={t} value={t}>
+                              {TIER_META[t].label} ({formatRupiah(prod.prices[t])})
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveItem(item.productId)}
+                          aria-label={`Hapus ${prod.name} dari pesanan`}
+                          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-danger-text hover:bg-danger-soft"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+
+            {/* Quick Add Remaining Products */}
+            {cart.length > 0 && cart.length < PRODUCTS_CATALOG.length && (
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="text-xs font-semibold text-muted">Tambah aplikasi lain ke pesanan ini:</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {PRODUCTS_CATALOG.filter((p) => !cart.some((c) => c.productId === p.id)).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => onAddOrUpdateItem(p.id, 'standar')}
+                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-border bg-bg px-2.5 py-1 text-xs font-semibold text-text-main hover:bg-surface-2"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-primary-accent" />
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Add-on Opsional */}
+          <div className="rounded-2xl border border-border bg-surface p-5 card-elevated">
+            <h3 className="text-sm font-bold text-text-main">Layanan Tambahan (Opsional)</h3>
+            <div className="mt-3 space-y-2.5">
+              {STORE_ADDONS.map((addon) => {
+                const checked = addons.includes(addon.key)
+                return (
+                  <label
+                    key={addon.key}
+                    className={`flex cursor-pointer items-start justify-between gap-3 rounded-xl border p-3.5 ${
+                      checked ? 'border-primary bg-primary-soft/40' : 'border-border bg-bg'
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => onToggleAddon(addon.key)}
+                        className="mt-1 h-4 w-4"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-text-main">{addon.name}</p>
+                        <p className="text-xs text-muted">{addon.description}</p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 font-mono text-xs font-bold text-text-main tabular-nums">
+                      +{formatRupiah(addon.price)}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Riwayat Pesanan Lokal */}
+          {history.length > 0 && (
+            <div className="rounded-2xl border border-border bg-surface p-5 card-elevated">
+              <h3 className="text-sm font-bold text-text-main">Riwayat Draf Pesanan di Perangkat Ini</h3>
+              <div className="mt-3 space-y-2">
+                {history.map((rec) => (
+                  <div
+                    key={rec.orderCode}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-bg px-3.5 py-2.5 text-xs"
+                  >
+                    <div>
+                      <p className="font-mono font-bold text-primary-accent">{rec.orderCode}</p>
+                      <p className="text-text-sub">
+                        {rec.businessName} · {rec.itemSummary}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-text-main tabular-nums">
+                        {formatRupiah(rec.grandTotal)}
+                      </span>
+                      <a
+                        href={rec.waUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-lg bg-success-soft px-2.5 py-1 font-semibold text-success-text"
+                      >
+                        Buka WA
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Kolom Kanan: Formulir Checkout */}
+        <form
+          onSubmit={handleSubmit}
+          className="h-fit rounded-2xl border border-border bg-surface p-5 lg:col-span-5 card-elevated"
+        >
+          <h3 className="text-base font-bold text-text-main">Data Pemesan &amp; Ringkasan Bayar</h3>
+          <p className="mt-1 text-xs text-muted">
+            Paket file ZIP dan panduan akan dikirimkan ke email &amp; WhatsApp kamu setelah konfirmasi.
+          </p>
+
+          {error && (
+            <div className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger-text">
+              {error}
+            </div>
+          )}
+
+          <div className="mt-4 space-y-3">
+            <div>
+              <label htmlFor="ord-name" className="block text-xs font-semibold text-text-sub">
+                Nama Lengkap *
+              </label>
+              <input
+                id="ord-name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Contoh: Hendra Wijaya"
+                required
+                className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="ord-biz" className="block text-xs font-semibold text-text-sub">
+                Nama Usaha / Toko *
+              </label>
+              <input
+                id="ord-biz"
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+                placeholder="Contoh: Apotek Sehat Bersama / Kost Melati"
+                required
+                className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="ord-phone" className="block text-xs font-semibold text-text-sub">
+                  No. WhatsApp Kamu *
+                </label>
+                <input
+                  id="ord-phone"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="0812..."
+                  required
+                  className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+                />
+              </div>
+              <div>
+                <label htmlFor="ord-email" className="block text-xs font-semibold text-text-sub">
+                  Email Kirim File ZIP *
+                </label>
+                <input
+                  id="ord-email"
+                  type="email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="nama@email.com"
+                  required
+                  className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="ord-pay" className="block text-xs font-semibold text-text-sub">
+                Metode Pembayaran Pilihan
+              </label>
+              <select
+                id="ord-pay"
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value as 'qris' | 'transfer_bank')}
+                className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+              >
+                <option value="qris">QRIS (Semua E-Wallet &amp; Mobile Banking)</option>
+                <option value="transfer_bank">Transfer Bank (BCA / Mandiri / BRI)</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="ord-notes" className="block text-xs font-semibold text-text-sub">
+                Catatan Tambahan (Opsional)
+              </label>
+              <textarea
+                id="ord-notes"
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Misal: minta bantu pasang di HP kasir besok pagi"
+                className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text-main"
+              />
+            </div>
+          </div>
+
+          {/* Ringkasan Total */}
+          <div className="mt-5 space-y-2 rounded-xl border border-border bg-bg p-4 text-xs">
+            <div className="flex justify-between text-text-sub">
+              <span>Subtotal Aplikasi</span>
+              <span className="font-mono font-semibold tabular-nums">
+                {formatRupiah(totals.itemsSubtotal)}
+              </span>
+            </div>
+            {totals.bundleDiscountAmount > 0 && (
+              <div className="flex justify-between font-semibold text-success-text">
+                <span>Diskon Bundling ({Math.round(totals.bundleDiscountRate * 100)}%)</span>
+                <span className="font-mono tabular-nums">
+                  -{formatRupiah(totals.bundleDiscountAmount)}
+                </span>
+              </div>
+            )}
+            {totals.addonsSubtotal > 0 && (
+              <div className="flex justify-between text-text-sub">
+                <span>Layanan Tambahan</span>
+                <span className="font-mono font-semibold tabular-nums">
+                  +{formatRupiah(totals.addonsSubtotal)}
+                </span>
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t border-border pt-2.5 text-sm font-bold text-text-main">
+              <span>Total Sekali Bayar</span>
+              <span className="font-mono text-lg text-primary-accent tabular-nums">
+                {formatRupiah(totals.grandTotal)}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            <button
+              type="submit"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-sm font-bold text-white hover:opacity-95"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Pesan Sekarang via WA ({STORE_PHONE_DISPLAY})
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyOnly()}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-border bg-bg px-4 py-2 text-xs font-semibold text-text-main hover:bg-surface-2"
+            >
+              {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+              {copied ? 'Teks Pesanan Tersalin!' : 'Salin Rincian Pesanan'}
+            </button>
+          </div>
+
+          {lastOrder && (
+            <div className="mt-4 rounded-xl border border-success/30 bg-success-soft p-3 text-xs text-success-text">
+              <p className="font-bold">Pesanan {lastOrder.code} siap dikirim!</p>
+              <p className="mt-1">
+                Jika jendela WhatsApp tidak terbuka otomatis,{' '}
+                <a
+                  href={lastOrder.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-bold underline"
+                >
+                  klik tautan ini untuk mengirim ke {STORE_PHONE_DISPLAY}
+                </a>
+                .
+              </p>
+            </div>
+          )}
+        </form>
+      </div>
+    </section>
+  )
+}
