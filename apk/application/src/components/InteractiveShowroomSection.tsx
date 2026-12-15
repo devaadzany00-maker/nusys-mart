@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ShoppingBag } from "lucide-react";
 import { PRODUCTS_CATALOG } from "../data/productsCatalog";
 import { formatRupiah } from "../lib/orderEngine";
+import { emitParticleBurst } from "../lib/particleFeedback";
 import type { ProductId, TierKey } from "../types/store";
 import { ProductRealIcon } from "./ProductRealIcon";
 import { ProductSkeletonOverlay } from "./ProductSkeletonOverlay";
@@ -131,7 +132,10 @@ export function InteractiveShowroomSection({
               <div className="mt-5 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => onAddToCart(active.id, "standar")}
+                  onClick={(event) => {
+                    onAddToCart(active.id, "standar");
+                    emitParticleBurst({ x: event.clientX, y: event.clientY });
+                  }}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary-hover"
                 >
                   <ShoppingBag className="h-4 w-4" />

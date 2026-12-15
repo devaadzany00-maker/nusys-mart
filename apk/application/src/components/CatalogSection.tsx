@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Eye, Layers, ShoppingBag } from "lucide-react";
 import { PRODUCTS_CATALOG, TIER_META } from "../data/productsCatalog";
 import { formatRupiah } from "../lib/orderEngine";
+import { emitParticleBurst } from "../lib/particleFeedback";
 import type {
   CartItem,
   ProductCategory,
@@ -221,7 +222,10 @@ export function CatalogSection({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onAddToCart(product.id, tier)}
+                      onClick={(event) => {
+                        onAddToCart(product.id, tier);
+                        emitParticleBurst({ x: event.clientX, y: event.clientY });
+                      }}
                       className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-hover"
                     >
                       <ShoppingBag className="h-4 w-4" />

@@ -11,6 +11,7 @@ import { StoreIntroSection } from "./components/StoreIntroSection";
 import { ExplodedArchitecture3D } from "./components/effects/ExplodedArchitecture3D";
 import { LiquidGlassNav } from "./components/effects/LiquidGlassNav";
 import { PRODUCTS_CATALOG } from "./data/productsCatalog";
+import { emitParticleBurst } from "./lib/particleFeedback";
 import { ThemeProvider } from "./modules/theme/ThemeProvider";
 import type { AddonKey, CartItem, ProductId, TierKey } from "./types/store";
 
@@ -44,7 +45,11 @@ function StorefrontContent() {
     }
   }, [wishlist]);
 
-  const handleAddOrUpdateCart = (productId: ProductId, tier: TierKey) => {
+  const handleAddOrUpdateCart = (
+    productId: ProductId,
+    tier: TierKey,
+    origin?: { x: number; y: number },
+  ) => {
     setCart((prev) => {
       const exists = prev.some((item) => item.productId === productId);
       if (exists) {
@@ -54,14 +59,19 @@ function StorefrontContent() {
       }
       return [...prev, { productId, tier }];
     });
+    if (origin) emitParticleBurst(origin);
   };
 
   const handleRemoveCart = (productId: ProductId) => {
     setCart((prev) => prev.filter((item) => item.productId !== productId));
   };
 
-  const handleSaveToWishlist = (productId: ProductId) => {
+  const handleSaveToWishlist = (
+    productId: ProductId,
+    origin?: { x: number; y: number },
+  ) => {
     setWishlist((prev) => prev.includes(productId) ? prev : [...prev, productId]);
+    if (origin) emitParticleBurst(origin);
   };
 
   const handleToggleAddon = (addon: AddonKey) => {
@@ -97,7 +107,9 @@ function StorefrontContent() {
         <StoreIntroSection />
         <CatalogSection
           cart={cart}
-          onAddToCart={handleAddOrUpdateCart}
+          onAddToCart={(productId, tier) => {
+            handleAddOrUpdateCart(productId, tier);
+          }}
           onSelectBundleAll={handleSelectBundleAll}
           onInspectProduct={handleInspectProduct}
         />

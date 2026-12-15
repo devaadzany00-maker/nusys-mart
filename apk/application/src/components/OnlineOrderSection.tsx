@@ -22,6 +22,7 @@ import { ProductRealIcon } from './ProductRealIcon'
 import { CheckoutProgress } from './ProgressIndicators'
 import { SwipeActionRow } from './SwipeActionRow'
 import { HoldToConfirmButton } from './HoldToConfirmButton'
+import { emitParticleBurst } from '../lib/particleFeedback'
 
 export function OnlineOrderSection({
   cart,
@@ -147,6 +148,7 @@ export function OnlineOrderSection({
     })
     setHistory(nextHistory)
     setLastOrder({ code, url: built.url, message: built.message })
+    emitParticleBurst({ x: window.innerWidth / 2, y: window.innerHeight * 0.72 })
     return { code, ...built }
   }
 
@@ -245,10 +247,11 @@ export function OnlineOrderSection({
                           <button
                             aria-label={wishlist.includes(item.productId) ? "Sudah di wishlist" : "Simpan ke wishlist"}
                             className="swipe-action-button text-primary-accent"
-                            onClick={() => {
+                            onClick={(event) => {
                               close();
                               onSaveToWishlist(item.productId);
                               onRemoveItem(item.productId);
+                              emitParticleBurst({ x: event.clientX, y: event.clientY });
                             }}
                             title="Simpan ke wishlist"
                             type="button"
@@ -654,11 +657,12 @@ export function OnlineOrderSection({
           <button
             aria-label="Simpan pilihan ke wishlist"
             className="floating-selection-toolbar__action"
-            onClick={() => {
+            onClick={(event) => {
               selectedCartItems.forEach((item) => {
                 onSaveToWishlist(item.productId);
                 onRemoveItem(item.productId);
               });
+              emitParticleBurst({ x: event.clientX, y: event.clientY });
               setSelectedCartIds([]);
             }}
             type="button"

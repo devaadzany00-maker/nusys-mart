@@ -522,6 +522,17 @@ html.view-transition-active #root * {
   animation: comparison-dialog-in var(--motion-duration-base) var(--motion-ease-reveal) both;
 }
 
+.particle-burst {
+  position: fixed;
+  z-index: 90;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: rgb(var(--primary-accent));
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
 @keyframes selection-toolbar-in {
   from {
     opacity: 0;
