@@ -1,5 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, MessageCircle, X } from "lucide-react";
+import { MOTION_TOKENS } from "../lib/motion";
+import { prefersReducedMotion } from "../lib/webgl";
 import { STORE_PHONE_DISPLAY } from "../data/productsCatalog";
 import { BUYER_GUIDE_SECTIONS } from "../data/storeGuides";
 import { buildQuickConsultWhatsAppUrl } from "../lib/orderEngine";
@@ -11,6 +13,38 @@ export function BuyerGuideDrawer({
   open: boolean;
   onClose: () => void;
 }) {
+  const [present, setPresent] = useState(open);
+  const [entered, setEntered] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    let timer = 0;
+
+    if (open) {
+      setPresent(true);
+      if (prefersReducedMotion()) {
+        setEntered(true);
+      } else {
+        frame = window.requestAnimationFrame(() => setEntered(true));
+      }
+    } else {
+      setEntered(false);
+      if (prefersReducedMotion()) {
+        setPresent(false);
+      } else {
+        timer = window.setTimeout(
+          () => setPresent(false),
+          MOTION_TOKENS.base,
+        );
+      }
+    }
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -20,16 +54,16 @@ export function BuyerGuideDrawer({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!present) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-text-main/45"
+      className={`buyer-guide-backdrop fixed inset-0 z-50 flex justify-end bg-text-main/45${entered ? " is-entered" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label="Panduan Pembeli Nusys Mart"
     >
-      <div className="flex h-full w-full max-w-md flex-col border-l border-border bg-surface text-text-main shadow-2xl">
+      <div className="buyer-guide-panel flex h-full w-full max-w-md flex-col border-l border-border bg-surface text-text-main shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary-text">
@@ -52,7 +86,7 @@ export function BuyerGuideDrawer({
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-5 text-sm">
+        <div className="buyer-guide-scroll flex-1 space-y-5 overflow-y-auto p-5 text-sm">
           {BUYER_GUIDE_SECTIONS.map((sec) => (
             <section
               key={sec.title}

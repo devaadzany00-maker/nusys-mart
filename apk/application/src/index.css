@@ -310,6 +310,31 @@ html.view-transition-active #root * {
   animation: checkout-error-in var(--motion-duration-base) var(--motion-ease-reveal) both;
 }
 
+.buyer-guide-backdrop {
+  opacity: 0;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-state);
+}
+
+.buyer-guide-backdrop.is-entered {
+  opacity: 1;
+}
+
+.buyer-guide-panel {
+  transform: translateX(100%);
+  transition: transform var(--motion-duration-base) var(--motion-ease-spring);
+  will-change: transform;
+}
+
+.buyer-guide-backdrop.is-entered .buyer-guide-panel {
+  transform: translateX(0);
+}
+
+.buyer-guide-scroll {
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
 @keyframes checkout-valid-in {
   to {
     opacity: 1;
