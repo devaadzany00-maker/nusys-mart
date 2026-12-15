@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BuyerGuideDrawer } from "./components/BuyerGuideDrawer";
 import { CatalogSection } from "./components/CatalogSection";
+import { PageProgressBar } from "./components/ProgressIndicators";
 import { FaqAndFooterSection } from "./components/FaqAndFooterSection";
 import { HeroSection } from "./components/HeroSection";
 import { InteractiveShowroomSection } from "./components/InteractiveShowroomSection";
@@ -57,6 +58,7 @@ function StorefrontContent() {
 
   return (
     <div className="min-h-screen bg-bg text-text-main">
+      <PageProgressBar />
       <a className="skip-link" href="#main-content">
         Lewati ke konten utama
       </a>

@@ -18,6 +18,7 @@ import {
 import { checkoutFormSchema } from '../lib/validators'
 import type { AddonKey, CartItem, ProductId, SavedOrderRecord, TierKey } from '../types/store'
 import { ProductRealIcon } from './ProductRealIcon'
+import { CheckoutProgress } from './ProgressIndicators'
 
 export function OnlineOrderSection({
   cart,
@@ -46,6 +47,22 @@ export function OnlineOrderSection({
   const [history, setHistory] = useState<SavedOrderRecord[]>(() => readOrderHistory())
 
   const totals = calculateCartTotals(cart, addons)
+  const checkoutIsValid = checkoutFormSchema.safeParse({
+    customerName,
+    businessName,
+    customerPhone,
+    customerEmail,
+    paymentMethod,
+    notes,
+  }).success
+  const checkoutProgress = cart.length === 0
+    ? 0
+    : lastOrder
+      ? 100
+      : checkoutIsValid
+        ? 67
+        : 33
+  const activeCheckoutStep = lastOrder ? 2 : checkoutIsValid && cart.length > 0 ? 1 : 0
 
   const validateAndBuildOrder = () => {
     setError(null)
@@ -124,6 +141,13 @@ export function OnlineOrderSection({
           <Layers className="h-4 w-4" />
           Pilih Semua 7 Aplikasi (-25%)
         </button>
+      </div>
+
+      <div className="mt-5">
+        <CheckoutProgress
+          activeStep={activeCheckoutStep}
+          progress={checkoutProgress}
+        />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">

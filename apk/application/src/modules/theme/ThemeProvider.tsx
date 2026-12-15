@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
+import { MOTION_TOKENS } from "../../lib/motion";
 
 export type ThemeMode = "light" | "dark";
 export type ThemeTransitionVariant = "circle" | "diagonal" | "wipe";
@@ -73,12 +74,13 @@ function transitionTheme(
   const startViewTransition = viewTransitionDocument.startViewTransition;
 
   if (!startViewTransition || prefersReducedMotion()) {
+    const reducedMotion = prefersReducedMotion();
     root.classList.add("theme-transitioning");
     void root.offsetWidth;
     update();
     window.setTimeout(
       () => root.classList.remove("theme-transitioning"),
-      prefersReducedMotion() ? 160 : 280,
+      reducedMotion ? MOTION_TOKENS.fast : MOTION_TOKENS.base,
     );
     return;
   }
@@ -88,8 +90,8 @@ function transitionTheme(
   void transition.ready
     .then(() => {
       root.animate(themeTransitionFrames(THEME_TRANSITION_VARIANT, origin), {
-        duration: 650,
-        easing: "cubic-bezier(.16,1,.3,1)",
+        duration: MOTION_TOKENS.slow,
+        easing: MOTION_TOKENS.revealEasing,
         pseudoElement: "::view-transition-new(root)",
       });
     })

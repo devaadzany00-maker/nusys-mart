@@ -4,6 +4,12 @@
 
 :root {
   color-scheme: light;
+  --motion-duration-fast: 160ms;
+  --motion-duration-base: 280ms;
+  --motion-duration-slow: 650ms;
+  --motion-ease-reveal: cubic-bezier(.16, 1, .3, 1);
+  --motion-ease-state: ease-in-out;
+  --motion-ease-spring: linear(0, .18 12%, .58 34%, .88 58%, 1.06 78%, 1 100%);
   --bg: 248 248 245;
   --surface: 255 255 253;
   --surface-2: 239 241 236;
@@ -173,8 +179,8 @@ html.theme-transitioning body,
 html.theme-transitioning #root,
 html.theme-transitioning #root * {
   transition-property: background-color, color, border-color, fill, stroke;
-  transition-duration: 280ms;
-  transition-timing-function: ease-in-out;
+  transition-duration: var(--motion-duration-base);
+  transition-timing-function: var(--motion-ease-state);
 }
 
 html:active-view-transition,
@@ -187,6 +193,68 @@ html.view-transition-active #root * {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  transform-origin: left center;
+  background-color: rgb(var(--primary-accent));
+  pointer-events: none;
+  transition: transform var(--motion-duration-fast) linear;
+}
+
+.checkout-progress {
+  display: block;
+}
+
+.checkout-progress__topline,
+.checkout-progress__steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.checkout-progress__steps {
+  flex: 1;
+  color: rgb(var(--muted));
+  font-size: 0.75rem;
+}
+
+.checkout-progress__steps span {
+  transition: color var(--motion-duration-fast) var(--motion-ease-state), opacity var(--motion-duration-fast) var(--motion-ease-state);
+}
+
+.checkout-progress__steps span.is-active {
+  color: rgb(var(--primary-accent));
+}
+
+.checkout-progress__percent {
+  min-width: 3ch;
+  color: rgb(var(--primary-accent));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.checkout-progress__track {
+  display: block;
+  height: 2px;
+  margin-top: 0.55rem;
+  overflow: hidden;
+  background-color: rgb(var(--border));
+}
+
+.checkout-progress__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--checkout-progress, 0));
+  transform-origin: left center;
+  background-color: rgb(var(--primary-accent));
+  transition: transform var(--motion-duration-base) var(--motion-ease-reveal);
 }
 
 @media (prefers-reduced-motion: reduce) {
