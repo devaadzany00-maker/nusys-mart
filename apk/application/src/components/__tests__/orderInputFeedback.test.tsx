@@ -12,6 +12,7 @@ describe("Checkout input feedback", () => {
         onAddOrUpdateItem={vi.fn()}
         onRemoveItem={vi.fn()}
         onSaveToWishlist={vi.fn()}
+        onRemoveFromWishlist={vi.fn()}
         onSelectBundleAll={vi.fn()}
         onToggleAddon={vi.fn()}
       />,
@@ -37,6 +38,7 @@ describe("Checkout input feedback", () => {
         onAddOrUpdateItem={vi.fn()}
         onRemoveItem={vi.fn()}
         onSaveToWishlist={vi.fn()}
+        onRemoveFromWishlist={vi.fn()}
         onSelectBundleAll={vi.fn()}
         onToggleAddon={vi.fn()}
       />,

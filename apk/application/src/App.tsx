@@ -74,6 +74,10 @@ function StorefrontContent() {
     if (origin) emitParticleBurst(origin);
   };
 
+  const handleRemoveFromWishlist = (productId: ProductId) => {
+    setWishlist((prev) => prev.filter((id) => id !== productId));
+  };
+
   const handleToggleAddon = (addon: AddonKey) => {
     setAddons((prev) =>
       prev.includes(addon) ? prev.filter((k) => k !== addon) : [...prev, addon],
@@ -132,6 +136,7 @@ function StorefrontContent() {
           onAddOrUpdateItem={handleAddOrUpdateCart}
           onRemoveItem={handleRemoveCart}
           onSaveToWishlist={handleSaveToWishlist}
+          onRemoveFromWishlist={handleRemoveFromWishlist}
           onToggleAddon={handleToggleAddon}
           onSelectBundleAll={handleSelectBundleAll}
         />

@@ -23,6 +23,7 @@ import { CheckoutProgress } from './ProgressIndicators'
 import { SwipeActionRow } from './SwipeActionRow'
 import { HoldToConfirmButton } from './HoldToConfirmButton'
 import { emitParticleBurst } from '../lib/particleFeedback'
+import { TransitionPresence } from './TransitionPresence'
 
 export function OnlineOrderSection({
   cart,
@@ -31,6 +32,7 @@ export function OnlineOrderSection({
   onAddOrUpdateItem,
   onRemoveItem,
   onSaveToWishlist,
+  onRemoveFromWishlist,
   onToggleAddon,
   onSelectBundleAll,
 }: {
@@ -40,6 +42,7 @@ export function OnlineOrderSection({
   onAddOrUpdateItem: (productId: ProductId, tier: TierKey) => void
   onRemoveItem: (productId: ProductId) => void
   onSaveToWishlist: (productId: ProductId) => void
+  onRemoveFromWishlist: (productId: ProductId) => void
   onToggleAddon: (addon: AddonKey) => void
   onSelectBundleAll: (tier: TierKey) => void
 }) {
@@ -221,24 +224,7 @@ export function OnlineOrderSection({
               </span>
             </div>
 
-            {cart.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-border bg-bg p-5 text-center">
-                <p className="text-sm text-text-sub">Keranjang masih kosong. Pilih aplikasi cepat di bawah:</p>
-                <div className="mt-3 flex flex-wrap justify-center gap-2">
-                  {PRODUCTS_CATALOG.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => onAddOrUpdateItem(p.id, 'standar')}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-surface-2"
-                    >
-                      <Plus className="h-3.5 w-3.5 text-primary-accent" />
-                      {p.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
+            <TransitionPresence visible={cart.length > 0} delayMs={180}>
               <div className="mt-4 space-y-3">
                 {cart.map((item) => {
                   const prod = getProductById(item.productId)
@@ -311,7 +297,29 @@ export function OnlineOrderSection({
                   )
                 })}
               </div>
-            )}
+            </TransitionPresence>
+
+            <TransitionPresence
+              enterDelayMs={180}
+              visible={cart.length === 0}
+            >
+              <div className="mt-4 rounded-xl border border-dashed border-border bg-bg p-5 text-center empty-state-content">
+                <p className="text-sm text-text-sub">Keranjang masih kosong. Pilih aplikasi cepat di bawah:</p>
+                <div className="mt-3 flex flex-wrap justify-center gap-2">
+                  {PRODUCTS_CATALOG.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => onAddOrUpdateItem(p.id, 'standar')}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-surface-2"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-primary-accent" />
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </TransitionPresence>
 
             {/* Quick Add Remaining Products */}
             {cart.length > 0 && cart.length < PRODUCTS_CATALOG.length && (
@@ -332,6 +340,49 @@ export function OnlineOrderSection({
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="wishlist-section">
+            <h3 className="text-sm font-bold text-text-main">Wishlist</h3>
+            <TransitionPresence visible={wishlist.length > 0} delayMs={180}>
+              <ul className="mt-3 space-y-2">
+                {wishlist.map((productId) => {
+                  const product = getProductById(productId)
+                  return (
+                    <li className="wishlist-item" key={productId}>
+                      <ProductRealIcon icon={product.icon} className="h-9 w-9 rounded-lg" />
+                      <span className="min-w-0 flex-1 text-sm font-semibold text-text-main">{product.name}</span>
+                      <button
+                        className="min-h-[44px] px-3 text-xs font-semibold text-primary-accent"
+                        onClick={() => {
+                          onAddOrUpdateItem(productId, 'standar');
+                          onRemoveFromWishlist(productId);
+                        }}
+                        type="button"
+                      >
+                        Tambah
+                      </button>
+                      <button
+                        aria-label={`Hapus ${product.name} dari wishlist`}
+                        className="flex h-11 w-11 items-center justify-center text-danger-text"
+                        onClick={() => onRemoveFromWishlist(productId)}
+                        type="button"
+                      >
+                        <X aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </TransitionPresence>
+            <TransitionPresence
+              enterDelayMs={180}
+              visible={wishlist.length === 0}
+            >
+              <p className="mt-3 rounded-xl border border-dashed border-border px-4 py-5 text-center text-sm text-muted empty-state-content">
+                Wishlist masih kosong.
+              </p>
+            </TransitionPresence>
           </div>
 
           {/* Add-on Opsional */}
