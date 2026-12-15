@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Check, Copy, Layers, MessageCircle, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { Check, CheckCircle2, Copy, Layers, MessageCircle, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import {
   PRODUCTS_CATALOG,
   STORE_ADDONS,
@@ -41,6 +41,7 @@ export function OnlineOrderSection({
   const [customerEmail, setCustomerEmail] = useState('')
   const [paymentMethod, setPaymentMethod] = useState<'qris' | 'transfer_bank'>('qris')
   const [notes, setNotes] = useState('')
+  const [touchedFields, setTouchedFields] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [lastOrder, setLastOrder] = useState<{ code: string; url: string; message: string } | null>(null)
@@ -63,6 +64,17 @@ export function OnlineOrderSection({
         ? 67
         : 33
   const activeCheckoutStep = lastOrder ? 2 : checkoutIsValid && cart.length > 0 ? 1 : 0
+  const fieldValidity = {
+    customerName: checkoutFormSchema.shape.customerName.safeParse(customerName).success,
+    businessName: checkoutFormSchema.shape.businessName.safeParse(businessName).success,
+    customerPhone: checkoutFormSchema.shape.customerPhone.safeParse(customerPhone).success,
+    customerEmail: checkoutFormSchema.shape.customerEmail.safeParse(customerEmail).success,
+    notes: checkoutFormSchema.shape.notes.safeParse(notes).success,
+  }
+
+  const markFieldTouched = (field: string) => {
+    setTouchedFields((previous) => previous.includes(field) ? previous : [...previous, field])
+  }
 
   const validateAndBuildOrder = () => {
     setError(null)
@@ -322,6 +334,7 @@ export function OnlineOrderSection({
         {/* Kolom Kanan: Formulir Checkout */}
         <form
           onSubmit={handleSubmit}
+          noValidate
           className="h-fit rounded-2xl border border-border bg-surface p-5 lg:col-span-5 card-elevated"
         >
           <h3 className="text-base font-bold text-text-main">Data Pemesan &amp; Ringkasan Bayar</h3>
@@ -330,7 +343,12 @@ export function OnlineOrderSection({
           </p>
 
           {error && (
-            <div className="mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger-text">
+            <div
+              key={error}
+              aria-live="polite"
+              className="input-feedback-error mt-3 rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger-text"
+              role="alert"
+            >
               {error}
             </div>
           )}
@@ -340,28 +358,42 @@ export function OnlineOrderSection({
               <label htmlFor="ord-name" className="block text-xs font-semibold text-text-sub">
                 Nama Lengkap *
               </label>
-              <input
-                id="ord-name"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Contoh: Hendra Wijaya"
-                required
-                className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
-              />
+              <div className="checkout-control-wrap mt-1">
+                <input
+                  id="ord-name"
+                  aria-invalid={touchedFields.includes('customerName') && !fieldValidity.customerName}
+                  className="checkout-field-control w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+                  onBlur={() => markFieldTouched('customerName')}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Contoh: Hendra Wijaya"
+                  required
+                  value={customerName}
+                />
+                {touchedFields.includes('customerName') && fieldValidity.customerName && (
+                  <CheckCircle2 aria-hidden="true" className="checkout-valid-mark" data-testid="valid-customerName" />
+                )}
+              </div>
             </div>
 
             <div>
               <label htmlFor="ord-biz" className="block text-xs font-semibold text-text-sub">
                 Nama Usaha / Toko *
               </label>
-              <input
-                id="ord-biz"
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="Contoh: Apotek Sehat Bersama / Kost Melati"
-                required
-                className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
-              />
+              <div className="checkout-control-wrap mt-1">
+                <input
+                  id="ord-biz"
+                  aria-invalid={touchedFields.includes('businessName') && !fieldValidity.businessName}
+                  className="checkout-field-control w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+                  onBlur={() => markFieldTouched('businessName')}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="Contoh: Apotek Sehat Bersama / Kost Melati"
+                  required
+                  value={businessName}
+                />
+                {touchedFields.includes('businessName') && fieldValidity.businessName && (
+                  <CheckCircle2 aria-hidden="true" className="checkout-valid-mark" data-testid="valid-businessName" />
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -369,28 +401,42 @@ export function OnlineOrderSection({
                 <label htmlFor="ord-phone" className="block text-xs font-semibold text-text-sub">
                   No. WhatsApp Kamu *
                 </label>
-                <input
-                  id="ord-phone"
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="0812..."
-                  required
-                  className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
-                />
+                <div className="checkout-control-wrap mt-1">
+                  <input
+                    id="ord-phone"
+                    aria-invalid={touchedFields.includes('customerPhone') && !fieldValidity.customerPhone}
+                    className="checkout-field-control w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+                    onBlur={() => markFieldTouched('customerPhone')}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="0812..."
+                    required
+                    value={customerPhone}
+                  />
+                  {touchedFields.includes('customerPhone') && fieldValidity.customerPhone && (
+                    <CheckCircle2 aria-hidden="true" className="checkout-valid-mark" data-testid="valid-customerPhone" />
+                  )}
+                </div>
               </div>
               <div>
                 <label htmlFor="ord-email" className="block text-xs font-semibold text-text-sub">
                   Email Kirim File ZIP *
                 </label>
-                <input
-                  id="ord-email"
-                  type="email"
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="nama@email.com"
-                  required
-                  className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
-                />
+                <div className="checkout-control-wrap mt-1">
+                  <input
+                    id="ord-email"
+                    aria-invalid={touchedFields.includes('customerEmail') && !fieldValidity.customerEmail}
+                    className="checkout-field-control w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text-main"
+                    onBlur={() => markFieldTouched('customerEmail')}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    placeholder="nama@email.com"
+                    required
+                    type="email"
+                    value={customerEmail}
+                  />
+                  {touchedFields.includes('customerEmail') && fieldValidity.customerEmail && (
+                    <CheckCircle2 aria-hidden="true" className="checkout-valid-mark" data-testid="valid-customerEmail" />
+                  )}
+                </div>
               </div>
             </div>
 
@@ -413,14 +459,21 @@ export function OnlineOrderSection({
               <label htmlFor="ord-notes" className="block text-xs font-semibold text-text-sub">
                 Catatan Tambahan (Opsional)
               </label>
-              <textarea
-                id="ord-notes"
-                rows={2}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Misal: minta bantu pasang di HP kasir besok pagi"
-                className="mt-1 w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text-main"
-              />
+              <div className="checkout-control-wrap mt-1">
+                <textarea
+                  id="ord-notes"
+                  aria-invalid={touchedFields.includes('notes') && !fieldValidity.notes}
+                  className="checkout-field-control w-full rounded-xl border border-border bg-bg px-3.5 py-2 text-sm text-text-main"
+                  onBlur={() => markFieldTouched('notes')}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Misal: minta bantu pasang di HP kasir besok pagi"
+                  rows={2}
+                  value={notes}
+                />
+                {touchedFields.includes('notes') && fieldValidity.notes && (
+                  <CheckCircle2 aria-hidden="true" className="checkout-valid-mark checkout-valid-mark--top" data-testid="valid-notes" />
+                )}
+              </div>
             </div>
           </div>
 
