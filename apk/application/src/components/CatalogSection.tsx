@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Eye, Layers, ShoppingBag } from "lucide-react";
 import { PRODUCTS_CATALOG, TIER_META } from "../data/productsCatalog";
 import { formatRupiah } from "../lib/orderEngine";
@@ -9,6 +9,7 @@ import type {
   TierKey,
 } from "../types/store";
 import { ProductRealIcon } from "./ProductRealIcon";
+import { ProductSkeletonOverlay } from "./ProductSkeletonOverlay";
 
 const CATEGORY_TABS: Array<{ key: "all" | ProductCategory; label: string }> = [
   { key: "all", label: "Semua (7)" },
@@ -29,6 +30,10 @@ export function CatalogSection({
   onInspectProduct: (productId: ProductId) => void;
 }) {
   const [category, setCategory] = useState<"all" | ProductCategory>("all");
+  const [skeletonVisible, setSkeletonVisible] = useState(false);
+  const [skeletonRevealing, setSkeletonRevealing] = useState(false);
+  const transitionTimer = useRef<number | null>(null);
+  const revealTimer = useRef<number | null>(null);
   const [selectedTiers, setSelectedTiers] = useState<
     Record<ProductId, TierKey>
   >({
@@ -45,6 +50,34 @@ export function CatalogSection({
     category === "all"
       ? PRODUCTS_CATALOG
       : PRODUCTS_CATALOG.filter((p) => p.category === category);
+
+  useEffect(
+    () => () => {
+      if (transitionTimer.current !== null) {
+        window.clearTimeout(transitionTimer.current);
+      }
+      if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
+    },
+    [],
+  );
+
+  const selectCategory = (nextCategory: "all" | ProductCategory) => {
+    if (nextCategory === category) return;
+    if (transitionTimer.current !== null) {
+      window.clearTimeout(transitionTimer.current);
+    }
+    if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
+    setCategory(nextCategory);
+    setSkeletonVisible(true);
+    setSkeletonRevealing(false);
+    transitionTimer.current = window.setTimeout(() => {
+      setSkeletonRevealing(true);
+      revealTimer.current = window.setTimeout(
+        () => setSkeletonVisible(false),
+        160,
+      );
+    }, 300);
+  };
 
   return (
     <section
@@ -77,7 +110,7 @@ export function CatalogSection({
                 type="button"
                 role="tab"
                 aria-selected={category === tab.key}
-                onClick={() => setCategory(tab.key)}
+                onClick={() => selectCategory(tab.key)}
                 className={`min-h-[42px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                   category === tab.key
                     ? "bg-primary text-white"
@@ -91,7 +124,11 @@ export function CatalogSection({
         </div>
 
         {/* Grid 7 Produk dengan Spotlight Reveal */}
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div
+          aria-busy={skeletonVisible}
+          aria-label={skeletonVisible ? "Memuat katalog" : undefined}
+          className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+        >
           {filtered.map((product) => {
             const tier = selectedTiers[product.id];
             const inCart = cart.find((c) => c.productId === product.id);
@@ -99,7 +136,7 @@ export function CatalogSection({
             return (
               <article
                 key={product.id}
-                className="flex flex-col justify-between border-b border-border bg-surface p-5"
+                className="catalog-product-card flex flex-col justify-between border-b border-border bg-surface p-5"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -194,6 +231,13 @@ export function CatalogSection({
                     </button>
                   </div>
                 </div>
+                {skeletonVisible && (
+                  <div
+                    className={`product-skeleton-layer${skeletonRevealing ? " is-revealing" : ""}`}
+                  >
+                    <ProductSkeletonOverlay />
+                  </div>
+                )}
               </article>
             );
           })}

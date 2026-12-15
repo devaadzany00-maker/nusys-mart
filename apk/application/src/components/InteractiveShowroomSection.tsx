@@ -1,8 +1,10 @@
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, ShoppingBag } from "lucide-react";
 import { PRODUCTS_CATALOG } from "../data/productsCatalog";
 import { formatRupiah } from "../lib/orderEngine";
 import type { ProductId, TierKey } from "../types/store";
 import { ProductRealIcon } from "./ProductRealIcon";
+import { ProductSkeletonOverlay } from "./ProductSkeletonOverlay";
 import { LiquidDistortionPreview } from "./effects/LiquidDistortionPreview";
 
 export function InteractiveShowroomSection({
@@ -14,9 +16,41 @@ export function InteractiveShowroomSection({
   onSelectProduct: (id: ProductId) => void;
   onAddToCart: (productId: ProductId, tier: TierKey) => void;
 }) {
+  const [skeletonVisible, setSkeletonVisible] = useState(false);
+  const [skeletonRevealing, setSkeletonRevealing] = useState(false);
+  const transitionTimer = useRef<number | null>(null);
+  const revealTimer = useRef<number | null>(null);
   const active =
     PRODUCTS_CATALOG.find((p) => p.id === activeProductId) ??
     PRODUCTS_CATALOG[0];
+
+  useEffect(
+    () => () => {
+      if (transitionTimer.current !== null) {
+        window.clearTimeout(transitionTimer.current);
+      }
+      if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
+    },
+    [],
+  );
+
+  const selectProduct = (productId: ProductId) => {
+    if (productId === active.id) return;
+    if (transitionTimer.current !== null) {
+      window.clearTimeout(transitionTimer.current);
+    }
+    if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
+    setSkeletonVisible(true);
+    setSkeletonRevealing(false);
+    onSelectProduct(productId);
+    transitionTimer.current = window.setTimeout(() => {
+      setSkeletonRevealing(true);
+      revealTimer.current = window.setTimeout(
+        () => setSkeletonVisible(false),
+        160,
+      );
+    }, 300);
+  };
 
   return (
     <section id="showroom" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
@@ -45,7 +79,7 @@ export function InteractiveShowroomSection({
             type="button"
             role="tab"
             aria-selected={p.id === active.id}
-            onClick={() => onSelectProduct(p.id)}
+            onClick={() => selectProduct(p.id)}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
               p.id === active.id
                 ? "bg-primary text-white"
@@ -58,7 +92,7 @@ export function InteractiveShowroomSection({
         ))}
       </div>
 
-      <div className="mt-6">
+      <div aria-busy={skeletonVisible} className="relative mt-6">
         <LiquidDistortionPreview triggerKey={active.id}>
           <div className="grid grid-cols-1 gap-6 rounded-2xl border border-border bg-surface p-6 lg:grid-cols-12 card-elevated">
             <div className="lg:col-span-5">
@@ -156,6 +190,13 @@ export function InteractiveShowroomSection({
             </div>
           </div>
         </LiquidDistortionPreview>
+        {skeletonVisible && (
+          <div
+            className={`product-skeleton-layer product-skeleton-layer--detail${skeletonRevealing ? " is-revealing" : ""}`}
+          >
+            <ProductSkeletonOverlay />
+          </div>
+        )}
       </div>
     </section>
   );
