@@ -24,9 +24,9 @@ interface NativeViewTransition {
   finished: Promise<void>;
 }
 
-interface ViewTransitionDocument extends Document {
+type ViewTransitionDocument = Omit<Document, "startViewTransition"> & {
   startViewTransition?: (update: () => void) => NativeViewTransition;
-}
+};
 
 function themeTransitionFrames(
   variant: ThemeTransitionVariant,
@@ -65,12 +65,11 @@ function prefersReducedMotion(): boolean {
 }
 
 function transitionTheme(
-  mode: ThemeMode,
   origin: ThemeTransitionOrigin,
   update: () => void,
 ): void {
   const root = document.documentElement;
-  const viewTransitionDocument = document as ViewTransitionDocument;
+  const viewTransitionDocument = document as unknown as ViewTransitionDocument;
   const startViewTransition = viewTransitionDocument.startViewTransition;
 
   if (!startViewTransition || prefersReducedMotion()) {
@@ -144,7 +143,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const updateTheme = useCallback(
     (mode: ThemeMode, origin: ThemeTransitionOrigin = { x: 0, y: 0 }) => {
       if (mode === theme) return;
-      transitionTheme(mode, origin, () => {
+      transitionTheme(origin, () => {
         flushSync(() => {
           setThemeState(mode);
           applyThemeToDocument(mode);

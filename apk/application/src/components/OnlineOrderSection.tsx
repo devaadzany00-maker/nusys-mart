@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Bookmark, Check, CheckCircle2, Copy, ExternalLink, Layers, MessageCircle, Plus, Scale, ShoppingBag, Trash2, X } from 'lucide-react'
 import {
   PRODUCTS_CATALOG,
@@ -61,6 +61,7 @@ export function OnlineOrderSection({
   const [comparisonOpen, setComparisonOpen] = useState(false)
   const [toolbarMounted, setToolbarMounted] = useState(false)
   const [toolbarExiting, setToolbarExiting] = useState(false)
+  const toolbarRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     setSelectedCartIds((selected) => selected.filter((id) => cart.some((item) => item.productId === id)))
@@ -88,6 +89,10 @@ export function OnlineOrderSection({
     product: getProductById(item.productId),
     tier: item.tier,
   }))
+
+  useEffect(() => {
+    toolbarRef.current?.toggleAttribute("inert", selectedCartItems.length === 0)
+  }, [selectedCartItems.length])
 
   useEffect(() => {
     if (selectedCartItems.length > 0) {
@@ -695,7 +700,7 @@ export function OnlineOrderSection({
           aria-hidden={selectedCartItems.length === 0}
           aria-label="Aksi untuk item terpilih"
           className={`floating-selection-toolbar${toolbarExiting ? " is-exiting" : ""}`}
-          inert={selectedCartItems.length === 0 ? "" : undefined}
+          ref={toolbarRef}
           role="toolbar"
         >
           <span aria-label={`${selectedCartItems.length} item terpilih`} className="floating-selection-toolbar__count">

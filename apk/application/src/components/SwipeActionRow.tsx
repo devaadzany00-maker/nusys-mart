@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type TouchEvent } from "react";
 import { MoreHorizontal } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -17,8 +17,13 @@ export function SwipeActionRow({
 }) {
   const [open, setOpen] = useState(false);
   const startPoint = useRef<{ x: number; y: number } | null>(null);
+  const actionsRef = useRef<HTMLDivElement | null>(null);
   const actionsId = useId();
   const close = () => setOpen(false);
+
+  useEffect(() => {
+    actionsRef.current?.toggleAttribute("inert", !open);
+  }, [open]);
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
     const touch = event.touches[0];
@@ -48,8 +53,8 @@ export function SwipeActionRow({
       <div
         aria-hidden={!open}
         className="swipe-action-row__actions"
-        inert={open ? undefined : ""}
         id={actionsId}
+        ref={actionsRef}
         style={{ width: `${Math.max(1, actionCount) * 54}px` }}
       >
         {actions(close)}

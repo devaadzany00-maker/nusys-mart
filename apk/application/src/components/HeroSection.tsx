@@ -1,5 +1,5 @@
 import { ArrowDownRight, MessageCircle } from "lucide-react";
-import { PRODUCTS_CATALOG, STORE_PHONE_DISPLAY } from "../data/productsCatalog";
+import { PRODUCTS_CATALOG } from "../data/productsCatalog";
 import { buildQuickConsultWhatsAppUrl } from "../lib/orderEngine";
 import type { ProductId } from "../types/store";
 import { BeforeAfterComparison } from "./effects/BeforeAfterComparison";

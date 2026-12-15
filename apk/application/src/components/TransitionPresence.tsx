@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MOTION_TOKENS } from "../lib/motion";
 import { prefersReducedMotion } from "../lib/webgl";
 
@@ -15,8 +15,10 @@ export function TransitionPresence({
 }) {
   const [present, setPresent] = useState(visible);
   const [entered, setEntered] = useState(false);
+  const presenceRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    presenceRef.current?.toggleAttribute("inert", !visible);
     let frame = 0;
     let timer = 0;
 
@@ -50,7 +52,7 @@ export function TransitionPresence({
     <div
       aria-hidden={!visible}
       className={`state-transition${entered ? " is-entered" : ""}${!visible ? " is-exiting" : ""}`}
-      inert={visible ? undefined : ""}
+      ref={presenceRef}
     >
       {children}
     </div>
