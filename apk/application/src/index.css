@@ -168,6 +168,27 @@ section[id] {
   transition: filter 280ms ease;
 }
 
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning #root,
+html.theme-transitioning #root * {
+  transition-property: background-color, color, border-color, fill, stroke;
+  transition-duration: 280ms;
+  transition-timing-function: ease-in-out;
+}
+
+html:active-view-transition,
+html.view-transition-active #root,
+html.view-transition-active #root * {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -185,5 +206,11 @@ section[id] {
   }
   .liquid-distorting {
     filter: none;
+  }
+  html.theme-transitioning,
+  html.theme-transitioning body,
+  html.theme-transitioning #root,
+  html.theme-transitioning #root * {
+    transition-duration: 160ms;
   }
 }

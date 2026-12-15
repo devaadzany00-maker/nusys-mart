@@ -6,9 +6,98 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 
 export type ThemeMode = "light" | "dark";
+export type ThemeTransitionVariant = "circle" | "diagonal" | "wipe";
 export const THEME_STORAGE_KEY = "alursuite_theme";
+export const THEME_TRANSITION_VARIANT: ThemeTransitionVariant = "circle";
+
+interface ThemeTransitionOrigin {
+  x: number;
+  y: number;
+}
+
+interface NativeViewTransition {
+  ready: Promise<void>;
+  finished: Promise<void>;
+}
+
+interface ViewTransitionDocument extends Document {
+  startViewTransition?: (update: () => void) => NativeViewTransition;
+}
+
+function themeTransitionFrames(
+  variant: ThemeTransitionVariant,
+  origin: ThemeTransitionOrigin,
+): Keyframe[] {
+  if (variant === "wipe") {
+    return [
+      { clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" },
+      { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" },
+    ];
+  }
+
+  if (variant === "diagonal") {
+    return [
+      { clipPath: "polygon(0 0, 0 0, 0 100%)" },
+      { clipPath: "polygon(0 0, 100% 0, 0 100%)" },
+      { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" },
+    ];
+  }
+
+  const radius = Math.hypot(
+    Math.max(origin.x, window.innerWidth - origin.x),
+    Math.max(origin.y, window.innerHeight - origin.y),
+  );
+  return [
+    { clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` },
+    { clipPath: `circle(${radius}px at ${origin.x}px ${origin.y}px)` },
+  ];
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function transitionTheme(
+  mode: ThemeMode,
+  origin: ThemeTransitionOrigin,
+  update: () => void,
+): void {
+  const root = document.documentElement;
+  const viewTransitionDocument = document as ViewTransitionDocument;
+  const startViewTransition = viewTransitionDocument.startViewTransition;
+
+  if (!startViewTransition || prefersReducedMotion()) {
+    root.classList.add("theme-transitioning");
+    void root.offsetWidth;
+    update();
+    window.setTimeout(
+      () => root.classList.remove("theme-transitioning"),
+      prefersReducedMotion() ? 160 : 280,
+    );
+    return;
+  }
+
+  root.classList.add("view-transition-active");
+  const transition = startViewTransition.call(viewTransitionDocument, update);
+  void transition.ready
+    .then(() => {
+      root.animate(themeTransitionFrames(THEME_TRANSITION_VARIANT, origin), {
+        duration: 650,
+        easing: "cubic-bezier(.16,1,.3,1)",
+        pseudoElement: "::view-transition-new(root)",
+      });
+    })
+    .catch(() => undefined);
+  void transition.finished
+    .catch(() => undefined)
+    .then(() => root.classList.remove("view-transition-active"));
+}
 
 export function readStoredTheme(): ThemeMode {
   try {
@@ -32,8 +121,8 @@ export function applyThemeToDocument(mode: ThemeMode): void {
 
 interface ThemeContextValue {
   theme: ThemeMode;
-  setTheme: (mode: ThemeMode) => void;
-  toggleTheme: () => void;
+  setTheme: (mode: ThemeMode, origin?: ThemeTransitionOrigin) => void;
+  toggleTheme: (origin?: ThemeTransitionOrigin) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -50,10 +139,27 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [theme]);
 
-  const setTheme = useCallback((mode: ThemeMode) => setThemeState(mode), []);
+  const updateTheme = useCallback(
+    (mode: ThemeMode, origin: ThemeTransitionOrigin = { x: 0, y: 0 }) => {
+      if (mode === theme) return;
+      transitionTheme(mode, origin, () => {
+        flushSync(() => {
+          setThemeState(mode);
+          applyThemeToDocument(mode);
+        });
+      });
+    },
+    [theme],
+  );
+  const setTheme = useCallback(
+    (mode: ThemeMode, origin?: ThemeTransitionOrigin) =>
+      updateTheme(mode, origin),
+    [updateTheme],
+  );
   const toggleTheme = useCallback(
-    () => setThemeState((prev) => (prev === "light" ? "dark" : "light")),
-    [],
+    (origin?: ThemeTransitionOrigin) =>
+      updateTheme(theme === "light" ? "dark" : "light", origin),
+    [theme, updateTheme],
   );
 
   return (

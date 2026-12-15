@@ -6,6 +6,13 @@
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="software" />
     <meta name="theme-color" content="#F8F8F5" />
+    <script>
+      try {
+        if (localStorage.getItem("alursuite_theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {}
+    </script>
     <meta
       name="description"
       content="Nusys Mart menyediakan sistem siap pakai untuk kasir, stok, produksi, absensi, jadwal, dan pengelolaan properti bagi usaha kecil dan menengah."

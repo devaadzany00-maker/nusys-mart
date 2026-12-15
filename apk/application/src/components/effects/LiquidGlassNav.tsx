@@ -100,7 +100,9 @@ export function LiquidGlassNav({
 
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={(event) =>
+              toggleTheme({ x: event.clientX, y: event.clientY })
+            }
             aria-label={
               theme === "dark"
                 ? "Beralih ke mode terang"
