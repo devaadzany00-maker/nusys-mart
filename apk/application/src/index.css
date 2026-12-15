@@ -335,6 +335,77 @@ html.view-transition-active #root * {
   -webkit-overflow-scrolling: touch;
 }
 
+.swipe-action-row {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+}
+
+.swipe-action-row__actions {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(10px);
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-state), transform var(--motion-duration-base) var(--motion-ease-spring), visibility var(--motion-duration-fast);
+}
+
+.swipe-action-row.is-open .swipe-action-row__actions {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.swipe-action-row__front {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  transform: translateX(0);
+  transition: transform var(--motion-duration-base) var(--motion-ease-spring);
+}
+
+.swipe-action-row.is-open .swipe-action-row__front {
+  transform: translateX(calc(-1 * var(--swipe-action-width)));
+}
+
+.swipe-action-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.swipe-action-row__menu {
+  display: flex;
+  width: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(var(--border));
+  border-radius: 0.625rem;
+  background-color: rgb(var(--surface));
+  color: rgb(var(--text-secondary));
+}
+
+.swipe-action-button {
+  display: flex;
+  width: 54px;
+  min-width: 54px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid rgb(var(--border));
+  background-color: rgb(var(--surface));
+}
+
+.swipe-action-row :focus-visible {
+  position: relative;
+  z-index: 4;
+}
+
 @keyframes checkout-valid-in {
   to {
     opacity: 1;

@@ -8,8 +8,10 @@ describe("Checkout input feedback", () => {
       <OnlineOrderSection
         addons={[]}
         cart={[{ productId: "alurstok", tier: "standar" }]}
+        wishlist={[]}
         onAddOrUpdateItem={vi.fn()}
         onRemoveItem={vi.fn()}
+        onSaveToWishlist={vi.fn()}
         onSelectBundleAll={vi.fn()}
         onToggleAddon={vi.fn()}
       />,
@@ -31,8 +33,10 @@ describe("Checkout input feedback", () => {
       <OnlineOrderSection
         addons={[]}
         cart={[{ productId: "alurstok", tier: "standar" }]}
+        wishlist={[]}
         onAddOrUpdateItem={vi.fn()}
         onRemoveItem={vi.fn()}
+        onSaveToWishlist={vi.fn()}
         onSelectBundleAll={vi.fn()}
         onToggleAddon={vi.fn()}
       />,

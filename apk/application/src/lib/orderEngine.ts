@@ -159,3 +159,13 @@ export function saveOrderHistory(record: SavedOrderRecord): SavedOrderRecord[] {
   }
   return next
 }
+
+export function removeOrderHistory(orderCode: string): SavedOrderRecord[] {
+  const next = readOrderHistory().filter((record) => record.orderCode !== orderCode)
+  try {
+    window.localStorage.setItem(ORDERS_HISTORY_KEY, JSON.stringify(next))
+  } catch {
+    // ignore storage errors
+  }
+  return next
+}

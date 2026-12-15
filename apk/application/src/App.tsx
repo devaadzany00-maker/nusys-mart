@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BuyerGuideDrawer } from "./components/BuyerGuideDrawer";
 import { CatalogSection } from "./components/CatalogSection";
 import { PageProgressBar } from "./components/ProgressIndicators";
@@ -15,12 +15,34 @@ import { ThemeProvider } from "./modules/theme/ThemeProvider";
 import type { AddonKey, CartItem, ProductId, TierKey } from "./types/store";
 
 function StorefrontContent() {
+  const wishlistStorageKey = "nusys_mart_wishlist_v1";
   const [guideOpen, setGuideOpen] = useState(false);
   const [activeProductId, setActiveProductId] = useState<ProductId>("alurscm");
   const [cart, setCart] = useState<CartItem[]>([
     { productId: "alurstok", tier: "standar" },
   ]);
   const [addons, setAddons] = useState<AddonKey[]>([]);
+  const [wishlist, setWishlist] = useState<ProductId[]>(() => {
+    try {
+      const saved = window.localStorage.getItem(wishlistStorageKey);
+      const parsed: unknown = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is ProductId =>
+            PRODUCTS_CATALOG.some((product) => product.id === id),
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(wishlistStorageKey, JSON.stringify(wishlist));
+    } catch {
+      // ignore storage errors
+    }
+  }, [wishlist]);
 
   const handleAddOrUpdateCart = (productId: ProductId, tier: TierKey) => {
     setCart((prev) => {
@@ -36,6 +58,10 @@ function StorefrontContent() {
 
   const handleRemoveCart = (productId: ProductId) => {
     setCart((prev) => prev.filter((item) => item.productId !== productId));
+  };
+
+  const handleSaveToWishlist = (productId: ProductId) => {
+    setWishlist((prev) => prev.includes(productId) ? prev : [...prev, productId]);
   };
 
   const handleToggleAddon = (addon: AddonKey) => {
@@ -90,8 +116,10 @@ function StorefrontContent() {
         <OnlineOrderSection
           cart={cart}
           addons={addons}
+          wishlist={wishlist}
           onAddOrUpdateItem={handleAddOrUpdateCart}
           onRemoveItem={handleRemoveCart}
+          onSaveToWishlist={handleSaveToWishlist}
           onToggleAddon={handleToggleAddon}
           onSelectBundleAll={handleSelectBundleAll}
         />

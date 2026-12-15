@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Check, CheckCircle2, Copy, Layers, MessageCircle, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { Bookmark, Check, CheckCircle2, Copy, ExternalLink, Layers, MessageCircle, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import {
   PRODUCTS_CATALOG,
   STORE_ADDONS,
@@ -13,25 +13,31 @@ import {
   generateOrderCode,
   getProductById,
   readOrderHistory,
+  removeOrderHistory,
   saveOrderHistory,
 } from '../lib/orderEngine'
 import { checkoutFormSchema } from '../lib/validators'
 import type { AddonKey, CartItem, ProductId, SavedOrderRecord, TierKey } from '../types/store'
 import { ProductRealIcon } from './ProductRealIcon'
 import { CheckoutProgress } from './ProgressIndicators'
+import { SwipeActionRow } from './SwipeActionRow'
 
 export function OnlineOrderSection({
   cart,
   addons,
+  wishlist,
   onAddOrUpdateItem,
   onRemoveItem,
+  onSaveToWishlist,
   onToggleAddon,
   onSelectBundleAll,
 }: {
   cart: CartItem[]
   addons: AddonKey[]
+  wishlist: ProductId[]
   onAddOrUpdateItem: (productId: ProductId, tier: TierKey) => void
   onRemoveItem: (productId: ProductId) => void
+  onSaveToWishlist: (productId: ProductId) => void
   onToggleAddon: (addon: AddonKey) => void
   onSelectBundleAll: (tier: TierKey) => void
 }) {
@@ -200,10 +206,41 @@ export function OnlineOrderSection({
                 {cart.map((item) => {
                   const prod = getProductById(item.productId)
                   return (
-                    <div
+                    <SwipeActionRow
                       key={item.productId}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-bg p-3.5"
+                      actionCount={2}
+                      actions={(close) => (
+                        <>
+                          <button
+                            aria-label={wishlist.includes(item.productId) ? "Sudah di wishlist" : "Simpan ke wishlist"}
+                            className="swipe-action-button text-primary-accent"
+                            onClick={() => {
+                              close();
+                              onSaveToWishlist(item.productId);
+                              onRemoveItem(item.productId);
+                            }}
+                            title="Simpan ke wishlist"
+                            type="button"
+                          >
+                            <Bookmark aria-hidden="true" className="h-4 w-4" />
+                          </button>
+                          <button
+                            aria-label={`Hapus ${prod.name} dari pesanan`}
+                            className="swipe-action-button text-danger-text"
+                            onClick={() => {
+                              close();
+                              onRemoveItem(item.productId);
+                            }}
+                            title="Hapus dari pesanan"
+                            type="button"
+                          >
+                            <Trash2 aria-hidden="true" className="h-4 w-4" />
+                          </button>
+                        </>
+                      )}
+                      label={prod.name}
                     >
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-bg p-3.5">
                       <div className="flex items-center gap-3">
                         <ProductRealIcon icon={prod.icon} className="h-10 w-10 rounded-lg" />
                         <div>
@@ -225,16 +262,9 @@ export function OnlineOrderSection({
                             </option>
                           ))}
                         </select>
-                        <button
-                          type="button"
-                          onClick={() => onRemoveItem(item.productId)}
-                          aria-label={`Hapus ${prod.name} dari pesanan`}
-                          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-danger-text hover:bg-danger-soft"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
                       </div>
                     </div>
+                    </SwipeActionRow>
                   )
                 })}
               </div>
@@ -301,10 +331,39 @@ export function OnlineOrderSection({
               <h3 className="text-sm font-bold text-text-main">Riwayat Draf Pesanan di Perangkat Ini</h3>
               <div className="mt-3 space-y-2">
                 {history.map((rec) => (
-                  <div
+                  <SwipeActionRow
                     key={rec.orderCode}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-bg px-3.5 py-2.5 text-xs"
+                    actionCount={2}
+                    actions={(close) => (
+                      <>
+                        <a
+                          aria-label={`Buka draf ${rec.orderCode} di WhatsApp`}
+                          className="swipe-action-button text-success-text"
+                          href={rec.waUrl}
+                          onClick={close}
+                          rel="noreferrer"
+                          target="_blank"
+                          title="Buka WhatsApp"
+                        >
+                          <ExternalLink aria-hidden="true" className="h-4 w-4" />
+                        </a>
+                        <button
+                          aria-label={`Hapus draf ${rec.orderCode}`}
+                          className="swipe-action-button text-danger-text"
+                          onClick={() => {
+                            close();
+                            setHistory(removeOrderHistory(rec.orderCode));
+                          }}
+                          title="Hapus draf"
+                          type="button"
+                        >
+                          <Trash2 aria-hidden="true" className="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
+                    label={`draf ${rec.orderCode}`}
                   >
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-bg px-3.5 py-2.5 text-xs">
                     <div>
                       <p className="font-mono font-bold text-primary-accent">{rec.orderCode}</p>
                       <p className="text-text-sub">
@@ -315,16 +374,9 @@ export function OnlineOrderSection({
                       <span className="font-mono font-bold text-text-main tabular-nums">
                         {formatRupiah(rec.grandTotal)}
                       </span>
-                      <a
-                        href={rec.waUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-lg bg-success-soft px-2.5 py-1 font-semibold text-success-text"
-                      >
-                        Buka WA
-                      </a>
                     </div>
                   </div>
+                  </SwipeActionRow>
                 ))}
               </div>
             </div>
