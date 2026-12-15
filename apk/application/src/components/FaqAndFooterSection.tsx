@@ -1,22 +1,25 @@
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, Store } from "lucide-react";
 import {
   PRODUCTS_CATALOG,
   STORE_HOURS,
   STORE_NAME,
   STORE_PHONE_DISPLAY,
-} from '../data/productsCatalog'
-import { STORE_FAQS } from '../data/storeGuides'
-import { buildQuickConsultWhatsAppUrl } from '../lib/orderEngine'
-import type { ProductId } from '../types/store'
+} from "../data/productsCatalog";
+import { STORE_FAQS } from "../data/storeGuides";
+import { buildQuickConsultWhatsAppUrl } from "../lib/orderEngine";
+import type { ProductId } from "../types/store";
 
 export function FaqAndFooterSection({
   onSelectProduct,
 }: {
-  onSelectProduct: (id: ProductId) => void
+  onSelectProduct: (id: ProductId) => void;
 }) {
   return (
     <>
-      <section id="faq" className="border-t border-border bg-surface-2/40 py-16">
+      <section
+        id="faq"
+        className="border-t border-border bg-surface-2/40 py-16"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <p className="mono-label text-primary-accent">Tanya Jawab Pembeli</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-text-main sm:text-3xl">
@@ -32,7 +35,9 @@ export function FaqAndFooterSection({
                 <summary className="cursor-pointer list-none text-sm font-bold text-text-main">
                   {item.q}
                 </summary>
-                <p className="mt-2.5 text-xs leading-relaxed text-text-sub">{item.a}</p>
+                <p className="mt-2.5 text-xs leading-relaxed text-text-sub">
+                  {item.a}
+                </p>
               </details>
             ))}
           </div>
@@ -43,14 +48,25 @@ export function FaqAndFooterSection({
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-12">
           <div className="md:col-span-5">
             <div className="flex items-center gap-2.5">
-              <img src="/logo.svg" alt={STORE_NAME} className="h-9 w-9 rounded-lg" />
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white"
+                aria-hidden="true"
+              >
+                <Store className="h-5 w-5" />
+              </span>
               <div>
-                <p className="text-base font-bold text-text-main">{STORE_NAME}</p>
-                <p className="font-mono text-xs text-muted">Aplikasi UMKM Sekali Bayar</p>
+                <p className="text-base font-bold text-text-main">
+                  {STORE_NAME}
+                </p>
+                <p className="font-mono text-xs text-muted">
+                  Aplikasi UMKM Sekali Bayar
+                </p>
               </div>
             </div>
             <p className="mt-3 max-w-sm text-xs leading-relaxed text-text-sub">
-              Toko resmi 7 aplikasi operasional UMKM Indonesia yang ringan, aman, ramah pengguna non-IT, dan berjalan tanpa biaya langganan bulanan.
+              Toko resmi 7 aplikasi operasional UMKM Indonesia yang ringan,
+              aman, ramah pengguna non-IT, dan berjalan tanpa biaya langganan
+              bulanan.
             </p>
           </div>
 
@@ -90,9 +106,10 @@ export function FaqAndFooterSection({
         </div>
 
         <div className="mx-auto mt-10 max-w-7xl border-t border-border px-4 pt-6 text-xs text-muted sm:px-6">
-          © {new Date().getFullYear()} {STORE_NAME}. Seluruh produk dijual sekali bayar untuk operasional UMKM Indonesia.
+          © {new Date().getFullYear()} {STORE_NAME}. Seluruh produk dijual
+          sekali bayar untuk operasional UMKM Indonesia.
         </div>
       </footer>
     </>
-  )
+  );
 }

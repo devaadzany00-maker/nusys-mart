@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <title>AlurSuite</title>
+  <title>Nusys Mart</title>
   <path fill="#111318" fill-rule="evenodd" d="M32 8 H96 A24 24 0 0 1 120 32 V96 A24 24 0 0 1 96 120 H32 A24 24 0 0 1 8 96 V32 A24 24 0 0 1 32 8 Z M28 28 H58 V58 H28 Z M28 70 H58 V100 H28 Z M70 70 H100 V100 H70 Z M70 28 H100 V58 H70 Z" />
   <path fill="#C2410C" d="M70 28 H100 V58 H70 Z" />
 </svg>

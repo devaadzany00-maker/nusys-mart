@@ -1,35 +1,36 @@
-import { ArrowDownRight, MessageCircle, ShieldCheck } from 'lucide-react'
-import { PRODUCTS_CATALOG, STORE_PHONE_DISPLAY } from '../data/productsCatalog'
-import { buildQuickConsultWhatsAppUrl } from '../lib/orderEngine'
-import type { ProductId } from '../types/store'
-import { BeforeAfterComparison } from './effects/BeforeAfterComparison'
-import { MagneticButton } from './effects/MagneticButton'
-import { ShaderGradientCanvas } from './effects/ShaderGradientCanvas'
-import { SplitFlapHeadline } from './effects/SplitFlapHeadline'
+import { ArrowDownRight, MessageCircle } from "lucide-react";
+import { PRODUCTS_CATALOG, STORE_PHONE_DISPLAY } from "../data/productsCatalog";
+import { buildQuickConsultWhatsAppUrl } from "../lib/orderEngine";
+import type { ProductId } from "../types/store";
+import { BeforeAfterComparison } from "./effects/BeforeAfterComparison";
+import { MagneticButton } from "./effects/MagneticButton";
+import { SplitFlapHeadline } from "./effects/SplitFlapHeadline";
 
 export function HeroSection({
   onInspectProduct,
 }: {
-  onInspectProduct: (productId: ProductId) => void
+  onInspectProduct: (productId: ProductId) => void;
 }) {
   return (
-    <section id="top" className="relative overflow-hidden border-b border-border pb-16 pt-10 sm:pt-14">
-      <ShaderGradientCanvas />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+    <section
+      id="top"
+      className="border-b border-border bg-surface-2/50 pb-14 pt-10 sm:pb-16 sm:pt-14"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/90 px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-wider text-primary-accent">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>SEKALI BAYAR · SERVER RP 0/BLN · SIAP PAKAI DI HP &amp; LAPTOP</span>
-            </div>
+            <p className="mono-label text-primary-accent">
+              Perangkat kerja untuk usaha Indonesia
+            </p>
 
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-text-main sm:text-5xl sm:leading-[1.12]">
-              7 Aplikasi Operasional UMKM. Bayar Sekali, Pakai Selamanya.
+            <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight text-text-main sm:text-5xl">
+              Aplikasi usaha yang bisa langsung dipakai, tanpa biaya bulanan.
             </h1>
 
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-sub">
-              Dari gudang pabrik, HRIS gaji fleksibel, kasir apotek FEFO, laundry kiloan, booking jadwal, kost/kontrakan, sampai stok reseller. Tanpa tagihan langganan bulanan, dilengkapi panduan bahasa awam di setiap halaman.
+            <p className="mt-4 max-w-[42rem] text-base leading-7 text-text-sub">
+              Pilih sistem untuk kasir, stok, produksi, absensi, jadwal, dan
+              pengelolaan properti. Bayar sekali, lalu gunakan di HP atau laptop
+              dengan panduan di setiap halaman.
             </p>
 
             <SplitFlapHeadline onSelectSector={onInspectProduct} />
@@ -43,15 +44,15 @@ export function HeroSection({
                 <ArrowDownRight className="h-4 w-4" />
               </MagneticButton>
 
-              <MagneticButton
+              <a
                 href={buildQuickConsultWhatsAppUrl()}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-border bg-surface/95 px-5 py-3 text-sm font-semibold text-text-main hover:bg-surface-2"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-text-main hover:bg-surface"
               >
-                <MessageCircle className="h-4 w-4 text-success" />
-                <span>Konsultasi {STORE_PHONE_DISPLAY}</span>
-              </MagneticButton>
+                <MessageCircle className="h-4 w-4 text-primary-accent" />
+                <span>Tanya lewat WhatsApp</span>
+              </a>
             </div>
 
             <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3 border-t border-border/80 pt-5">
@@ -82,5 +83,5 @@ export function HeroSection({
         </div>
       </div>
     </section>
-  )
+  );
 }

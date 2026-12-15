@@ -1,58 +1,70 @@
-import { useState } from 'react'
-import { BuyerGuideDrawer } from './components/BuyerGuideDrawer'
-import { CatalogSection } from './components/CatalogSection'
-import { FaqAndFooterSection } from './components/FaqAndFooterSection'
-import { HeroSection } from './components/HeroSection'
-import { InteractiveShowroomSection } from './components/InteractiveShowroomSection'
-import { OnlineOrderSection } from './components/OnlineOrderSection'
-import { SavingsCalculatorSection } from './components/SavingsCalculatorSection'
-import { StoreIntroSection } from './components/StoreIntroSection'
-import { ExplodedArchitecture3D } from './components/effects/ExplodedArchitecture3D'
-import { LiquidGlassNav } from './components/effects/LiquidGlassNav'
-import { PRODUCTS_CATALOG } from './data/productsCatalog'
-import { ThemeProvider } from './modules/theme/ThemeProvider'
-import type { AddonKey, CartItem, ProductId, TierKey } from './types/store'
+import { useState } from "react";
+import { BuyerGuideDrawer } from "./components/BuyerGuideDrawer";
+import { CatalogSection } from "./components/CatalogSection";
+import { FaqAndFooterSection } from "./components/FaqAndFooterSection";
+import { HeroSection } from "./components/HeroSection";
+import { InteractiveShowroomSection } from "./components/InteractiveShowroomSection";
+import { OnlineOrderSection } from "./components/OnlineOrderSection";
+import { SavingsCalculatorSection } from "./components/SavingsCalculatorSection";
+import { StoreIntroSection } from "./components/StoreIntroSection";
+import { ExplodedArchitecture3D } from "./components/effects/ExplodedArchitecture3D";
+import { LiquidGlassNav } from "./components/effects/LiquidGlassNav";
+import { PRODUCTS_CATALOG } from "./data/productsCatalog";
+import { ThemeProvider } from "./modules/theme/ThemeProvider";
+import type { AddonKey, CartItem, ProductId, TierKey } from "./types/store";
 
 function StorefrontContent() {
-  const [guideOpen, setGuideOpen] = useState(false)
-  const [activeProductId, setActiveProductId] = useState<ProductId>('alurscm')
-  const [cart, setCart] = useState<CartItem[]>([{ productId: 'alurstok', tier: 'standar' }])
-  const [addons, setAddons] = useState<AddonKey[]>([])
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [activeProductId, setActiveProductId] = useState<ProductId>("alurscm");
+  const [cart, setCart] = useState<CartItem[]>([
+    { productId: "alurstok", tier: "standar" },
+  ]);
+  const [addons, setAddons] = useState<AddonKey[]>([]);
 
   const handleAddOrUpdateCart = (productId: ProductId, tier: TierKey) => {
     setCart((prev) => {
-      const exists = prev.some((item) => item.productId === productId)
+      const exists = prev.some((item) => item.productId === productId);
       if (exists) {
-        return prev.map((item) => (item.productId === productId ? { ...item, tier } : item))
+        return prev.map((item) =>
+          item.productId === productId ? { ...item, tier } : item,
+        );
       }
-      return [...prev, { productId, tier }]
-    })
-  }
+      return [...prev, { productId, tier }];
+    });
+  };
 
   const handleRemoveCart = (productId: ProductId) => {
-    setCart((prev) => prev.filter((item) => item.productId !== productId))
-  }
+    setCart((prev) => prev.filter((item) => item.productId !== productId));
+  };
 
   const handleToggleAddon = (addon: AddonKey) => {
     setAddons((prev) =>
       prev.includes(addon) ? prev.filter((k) => k !== addon) : [...prev, addon],
-    )
-  }
+    );
+  };
 
   const handleSelectBundleAll = (tier: TierKey) => {
-    setCart(PRODUCTS_CATALOG.map((p) => ({ productId: p.id, tier })))
-    document.getElementById('pesan-online')?.scrollIntoView({ behavior: 'smooth' })
-  }
+    setCart(PRODUCTS_CATALOG.map((p) => ({ productId: p.id, tier })));
+    document
+      .getElementById("pesan-online")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const handleInspectProduct = (productId: ProductId) => {
-    setActiveProductId(productId)
-    document.getElementById('showroom')?.scrollIntoView({ behavior: 'smooth' })
-  }
+    setActiveProductId(productId);
+    document.getElementById("showroom")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <div className="min-h-screen bg-bg text-text-main">
-      <LiquidGlassNav cartCount={cart.length} onOpenGuide={() => setGuideOpen(true)} />
-      <main>
+      <a className="skip-link" href="#main-content">
+        Lewati ke konten utama
+      </a>
+      <LiquidGlassNav
+        cartCount={cart.length}
+        onOpenGuide={() => setGuideOpen(true)}
+      />
+      <main id="main-content" tabIndex={-1}>
         <HeroSection onInspectProduct={handleInspectProduct} />
         <StoreIntroSection />
         <CatalogSection
@@ -65,8 +77,10 @@ function StorefrontContent() {
           activeProductId={activeProductId}
           onSelectProduct={setActiveProductId}
           onAddToCart={(id, tier) => {
-            handleAddOrUpdateCart(id, tier)
-            document.getElementById('pesan-online')?.scrollIntoView({ behavior: 'smooth' })
+            handleAddOrUpdateCart(id, tier);
+            document
+              .getElementById("pesan-online")
+              ?.scrollIntoView({ behavior: "smooth" });
           }}
         />
         <ExplodedArchitecture3D />
@@ -83,7 +97,7 @@ function StorefrontContent() {
       </main>
       <BuyerGuideDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />
     </div>
-  )
+  );
 }
 
 export default function App() {
@@ -91,5 +105,5 @@ export default function App() {
     <ThemeProvider>
       <StorefrontContent />
     </ThemeProvider>
-  )
+  );
 }

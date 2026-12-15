@@ -1,15 +1,19 @@
-import { useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { useState } from "react";
+import { Check, X } from "lucide-react";
 
 export function BeforeAfterComparison() {
-  const [split, setSplit] = useState(52)
+  const [split, setSplit] = useState(52);
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-5 card-elevated">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div>
-          <p className="mono-label text-primary-accent">Before / After Operasional</p>
-          <h2 className="text-base font-bold text-text-main">Geser untuk Bandingkan Cara Lama vs AlurSuite</h2>
+          <p className="mono-label text-primary-accent">
+            Before / After Operasional
+          </p>
+          <h2 className="text-base font-bold text-text-main">
+            Bandingkan cara lama dengan sistem sekali bayar
+          </h2>
         </div>
         <span className="font-mono text-xs font-semibold text-muted tabular-nums">
           Posisi Banding: {split}%
@@ -34,15 +38,24 @@ export function BeforeAfterComparison() {
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-text-sub">
               <li className="flex items-start gap-2">
                 <X className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-                <span>Langganan aplikasi SaaS Rp 150rb - Rp 350rb per bulan yang tidak pernah berhenti.</span>
+                <span>
+                  Langganan aplikasi SaaS Rp 150rb - Rp 350rb per bulan yang
+                  tidak pernah berhenti.
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <X className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-                <span>Catatan buku &amp; Excel di HP sering selisih stok, nota hilang, dan rumus terhapus staf.</span>
+                <span>
+                  Catatan buku &amp; Excel di HP sering selisih stok, nota
+                  hilang, dan rumus terhapus staf.
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <X className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-                <span>Banyak menu akuntansi rumit yang membuat admin baru bingung setiap hari.</span>
+                <span>
+                  Banyak menu akuntansi rumit yang membuat admin baru bingung
+                  setiap hari.
+                </span>
               </li>
             </ul>
           </div>
@@ -54,7 +67,7 @@ export function BeforeAfterComparison() {
           >
             <div className="flex items-center justify-between">
               <span className="rounded-md bg-success-soft px-2.5 py-1 font-mono text-[11px] font-bold text-success-text">
-                SESUDAH (ALURSUITE)
+                SESUDAH (NUSYS MART)
               </span>
               <span className="font-mono text-xs font-bold text-success-text tabular-nums">
                 Mulai Rp 49.000 Sekali Bayar
@@ -63,15 +76,24 @@ export function BeforeAfterComparison() {
             <ul className="mt-3 space-y-2 text-xs leading-relaxed text-text-sub">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                <span>Bayar sekali di awal, biaya server Rp 0/bulan (Mode Lokal atau Cloudflare + Supabase Free).</span>
+                <span>
+                  Bayar sekali di awal, biaya server Rp 0/bulan (Mode Lokal atau
+                  Cloudflare + Supabase Free).
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                <span>Anti stok minus, anti jadwal bentrok, cetak PDF/Excel, dan kirim pengingat WhatsApp 1 klik.</span>
+                <span>
+                  Anti stok minus, anti jadwal bentrok, cetak PDF/Excel, dan
+                  kirim pengingat WhatsApp 1 klik.
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                <span>Tombol Panduan Halaman Ini berbahasa sehari-hari tertanam di setiap layar aplikasi.</span>
+                <span>
+                  Tombol Panduan Halaman Ini berbahasa sehari-hari tertanam di
+                  setiap layar aplikasi.
+                </span>
               </li>
             </ul>
           </div>
@@ -94,10 +116,10 @@ export function BeforeAfterComparison() {
           <div className="mt-1 flex justify-between font-mono text-[11px] text-muted">
             <span>Fokus Cara Lama</span>
             <span>Seimbang</span>
-            <span>Fokus AlurSuite</span>
+            <span>Fokus Nusys Mart</span>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

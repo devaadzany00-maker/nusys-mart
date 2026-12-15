@@ -4,70 +4,72 @@
 
 :root {
   color-scheme: light;
-  --bg: 246 245 241;
-  --surface: 255 255 255;
-  --surface-2: 238 236 229;
-  --border: 214 211 202;
-  --text: 17 19 24;
-  --text-secondary: 46 50 59;
-  --muted: 79 85 97;
-  --primary: 180 52 12;
-  --primary-hover: 154 52 18;
-  --primary-accent: 180 52 12;
-  --primary-soft: 255 237 213;
-  --primary-text: 154 52 18;
-  --amber: 180 83 9;
-  --amber-soft: 254 243 199;
-  --amber-text: 133 77 14;
-  --success: 21 128 61;
-  --success-soft: 220 252 231;
-  --success-text: 22 101 52;
-  --danger: 185 28 28;
-  --danger-soft: 254 226 226;
-  --danger-text: 153 27 27;
-  --card-shadow: 0 1px 2px rgb(17 19 24 / 0.06);
-  --glass-bg: rgb(255 255 255 / 0.72);
-  --glass-border: rgb(17 19 24 / 0.1);
+  --bg: 248 248 245;
+  --surface: 255 255 253;
+  --surface-2: 239 241 236;
+  --border: 216 220 213;
+  --text: 24 37 32;
+  --text-secondary: 58 72 65;
+  --muted: 83 98 89;
+  --primary: 35 78 61;
+  --primary-hover: 25 62 47;
+  --primary-accent: 35 78 61;
+  --primary-soft: 226 237 229;
+  --primary-text: 25 62 47;
+  --amber: 164 83 51;
+  --amber-soft: 247 232 223;
+  --amber-text: 125 57 34;
+  --success: 35 78 61;
+  --success-soft: 226 237 229;
+  --success-text: 25 62 47;
+  --danger: 164 83 51;
+  --danger-soft: 247 232 223;
+  --danger-text: 125 57 34;
+  --card-shadow: 0 1px 2px rgb(24 37 32 / 0.035);
+  --glass-bg: rgb(255 255 253 / 0.94);
+  --glass-border: rgb(24 37 32 / 0.09);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: 10 12 16;
-  --surface: 18 21 28;
-  --surface-2: 28 32 42;
-  --border: 46 52 66;
-  --text: 244 244 246;
-  --text-secondary: 202 206 216;
-  --muted: 146 153 168;
-  --primary: 180 52 12;
-  --primary-hover: 194 65 12;
-  --primary-accent: 251 146 60;
-  --primary-soft: 56 24 14;
-  --primary-text: 254 215 170;
-  --amber: 234 179 8;
-  --amber-soft: 50 38 12;
-  --amber-text: 253 224 71;
-  --success: 34 197 94;
-  --success-soft: 16 48 32;
-  --success-text: 134 239 172;
-  --danger: 220 38 38;
-  --danger-soft: 48 18 22;
-  --danger-text: 252 165 165;
+  --bg: 19 29 25;
+  --surface: 27 39 33;
+  --surface-2: 37 51 44;
+  --border: 62 78 69;
+  --text: 242 245 240;
+  --text-secondary: 207 218 208;
+  --muted: 171 187 174;
+  --primary: 128 183 145;
+  --primary-hover: 153 201 165;
+  --primary-accent: 153 201 165;
+  --primary-soft: 39 64 48;
+  --primary-text: 205 230 211;
+  --amber: 221 157 124;
+  --amber-soft: 68 45 38;
+  --amber-text: 235 190 166;
+  --success: 128 183 145;
+  --success-soft: 39 64 48;
+  --success-text: 205 230 211;
+  --danger: 221 157 124;
+  --danger-soft: 68 45 38;
+  --danger-text: 235 190 166;
   --card-shadow: none;
-  --glass-bg: rgb(18 21 28 / 0.72);
-  --glass-border: rgb(244 244 246 / 0.12);
+  --glass-bg: rgb(27 39 33 / 0.96);
+  --glass-border: rgb(242 245 240 / 0.12);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   html,
   body {
     background-color: rgb(var(--bg));
     color: rgb(var(--text));
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: "DM Sans", system-ui, sans-serif;
+    text-rendering: optimizeLegibility;
   }
 
   button:not(:disabled),
@@ -88,14 +90,47 @@
 }
 
 .mono-label {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 
 .card-elevated {
-  box-shadow: var(--card-shadow);
+  box-shadow: none;
+}
+
+.rounded-2xl {
+  border-radius: 0.75rem;
+}
+
+.rounded-xl {
+  border-radius: 0.625rem;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 0.5rem;
+  background: rgb(var(--primary));
+  padding: 0.75rem 1rem;
+  color: white;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 .liquid-glass-surface {
@@ -111,7 +146,7 @@
 }
 
 .spotlight-card::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -136,6 +171,14 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
   .spotlight-card::before {
     display: none;

@@ -1,34 +1,36 @@
-import { useEffect, useState } from 'react'
-import { PRODUCTS_CATALOG } from '../../data/productsCatalog'
-import { prefersReducedMotion } from '../../lib/webgl'
-import type { ProductId } from '../../types/store'
+import { useEffect, useState } from "react";
+import { PRODUCTS_CATALOG } from "../../data/productsCatalog";
+import { prefersReducedMotion } from "../../lib/webgl";
+import type { ProductId } from "../../types/store";
 
 export function SplitFlapHeadline({
   onSelectSector,
 }: {
-  onSelectSector?: (productId: ProductId) => void
+  onSelectSector?: (productId: ProductId) => void;
 }) {
-  const [index, setIndex] = useState(0)
-  const [flipping, setFlipping] = useState(false)
+  const [index, setIndex] = useState(0);
+  const [flipping, setFlipping] = useState(false);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
-      setFlipping(true)
+      setFlipping(true);
       window.setTimeout(() => {
-        setIndex((prev) => (prev + 1) % PRODUCTS_CATALOG.length)
-        setFlipping(false)
-      }, 180)
-    }, 2800)
-    return () => window.clearInterval(timer)
-  }, [])
+        setIndex((prev) => (prev + 1) % PRODUCTS_CATALOG.length);
+        setFlipping(false);
+      }, 180);
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, []);
 
-  const current = PRODUCTS_CATALOG[index]
+  const current = PRODUCTS_CATALOG[index];
 
   return (
     <div className="mt-4">
       <div className="inline-flex flex-wrap items-center gap-3">
-        <span className="text-sm font-medium text-text-sub">Siap pakai untuk:</span>
+        <span className="text-sm font-medium text-text-sub">
+          Siap pakai untuk:
+        </span>
         <button
           type="button"
           onClick={() => onSelectSector?.(current.id)}
@@ -37,7 +39,9 @@ export function SplitFlapHeadline({
         >
           <span
             className={`inline-block transition-all duration-200 ${
-              flipping ? '-translate-y-1 opacity-20' : 'translate-y-0 opacity-100'
+              flipping
+                ? "-translate-y-1 opacity-20"
+                : "translate-y-0 opacity-100"
             }`}
           >
             {current.sectorLabel}
@@ -48,7 +52,11 @@ export function SplitFlapHeadline({
         </button>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Pilih sektor usaha">
+      <div
+        className="mt-3 flex flex-wrap gap-1.5"
+        role="tablist"
+        aria-label="Pilih sektor usaha"
+      >
         {PRODUCTS_CATALOG.map((item, idx) => (
           <button
             key={item.id}
@@ -56,13 +64,13 @@ export function SplitFlapHeadline({
             role="tab"
             aria-selected={idx === index}
             onClick={() => {
-              setIndex(idx)
-              onSelectSector?.(item.id)
+              setIndex(idx);
+              onSelectSector?.(item.id);
             }}
-            className={`min-h-[34px] rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
+            className={`min-h-[44px] rounded-lg px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
               idx === index
-                ? 'bg-primary text-white'
-                : 'border border-border bg-surface/80 text-muted hover:text-text-main'
+                ? "bg-primary text-white"
+                : "border border-border bg-surface/80 text-muted hover:text-text-main"
             }`}
           >
             {item.name}
@@ -70,5 +78,5 @@ export function SplitFlapHeadline({
         ))}
       </div>
     </div>
-  )
+  );
 }
