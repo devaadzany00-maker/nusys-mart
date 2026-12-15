@@ -373,6 +373,24 @@ html.view-transition-active #root * {
   transform: translateX(calc(-1 * var(--swipe-action-width)));
 }
 
+.swipe-action-row.is-selected .swipe-action-row__front {
+  transform: translateY(-2px);
+}
+
+.swipe-action-row.is-open.is-selected .swipe-action-row__front {
+  transform: translate(calc(-1 * var(--swipe-action-width)), -2px);
+}
+
+.cart-item-select {
+  accent-color: rgb(var(--primary));
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-reveal);
+}
+
+.cart-item-select:checked {
+  animation: selection-check-in var(--motion-duration-fast) var(--motion-ease-reveal) both;
+}
+
 .swipe-action-row__body {
   flex: 1;
   min-width: 0;
@@ -477,6 +495,11 @@ html.view-transition-active #root * {
   font-weight: 700;
 }
 
+.selection-count-value {
+  display: inline-block;
+  animation: selection-check-in var(--motion-duration-fast) var(--motion-ease-reveal) both;
+}
+
 .floating-selection-toolbar__action {
   display: inline-flex;
   min-height: 44px;
@@ -559,6 +582,11 @@ html.view-transition-active #root * {
 @keyframes comparison-dialog-in {
   from { opacity: 0; transform: translateY(8px) scale(0.99); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes selection-check-in {
+  from { opacity: 0.6; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes checkout-valid-in {

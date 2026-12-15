@@ -59,6 +59,10 @@ export function OnlineOrderSection({
   const [toolbarMounted, setToolbarMounted] = useState(false)
   const [toolbarExiting, setToolbarExiting] = useState(false)
 
+  useEffect(() => {
+    setSelectedCartIds((selected) => selected.filter((id) => cart.some((item) => item.productId === id)))
+  }, [cart]);
+
   const totals = calculateCartTotals(cart, addons)
   const checkoutIsValid = checkoutFormSchema.safeParse({
     customerName,
@@ -270,6 +274,7 @@ export function OnlineOrderSection({
                         </>
                       )}
                       label={prod.name}
+                      selected={selectedCartIds.includes(item.productId)}
                     >
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-bg p-3.5">
                       <div className="flex items-center gap-3">
@@ -643,7 +648,9 @@ export function OnlineOrderSection({
           role="toolbar"
         >
           <span aria-label={`${selectedCartItems.length} item terpilih`} className="floating-selection-toolbar__count">
-            {selectedCartItems.length}
+            <span className="selection-count-value" key={selectedCartItems.length}>
+              {selectedCartItems.length}
+            </span>
           </span>
           <HoldToConfirmButton
             label={`hapus ${selectedCartItems.length} item terpilih`}

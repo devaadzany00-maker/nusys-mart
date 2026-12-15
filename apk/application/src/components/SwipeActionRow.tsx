@@ -7,11 +7,13 @@ export function SwipeActionRow({
   actions,
   children,
   label,
+  selected = false,
 }: {
   actionCount: number;
   actions: (close: () => void) => ReactNode;
   children: ReactNode;
   label: string;
+  selected?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const startPoint = useRef<{ x: number; y: number } | null>(null);
@@ -37,7 +39,7 @@ export function SwipeActionRow({
 
   return (
     <div
-      className={`swipe-action-row${open ? " is-open" : ""}`}
+      className={`swipe-action-row${open ? " is-open" : ""}${selected ? " is-selected" : ""}`}
       data-testid="swipe-action-row"
       onTouchEnd={handleTouchEnd}
       onTouchStart={handleTouchStart}
