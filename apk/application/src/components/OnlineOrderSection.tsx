@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { Bookmark, Check, CheckCircle2, Copy, ExternalLink, Layers, MessageCircle, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Bookmark, Check, CheckCircle2, Copy, ExternalLink, Layers, MessageCircle, Plus, Scale, ShoppingBag, Trash2, X } from 'lucide-react'
 import {
   PRODUCTS_CATALOG,
   STORE_ADDONS,
@@ -53,6 +53,10 @@ export function OnlineOrderSection({
   const [copied, setCopied] = useState(false)
   const [lastOrder, setLastOrder] = useState<{ code: string; url: string; message: string } | null>(null)
   const [history, setHistory] = useState<SavedOrderRecord[]>(() => readOrderHistory())
+  const [selectedCartIds, setSelectedCartIds] = useState<ProductId[]>([])
+  const [comparisonOpen, setComparisonOpen] = useState(false)
+  const [toolbarMounted, setToolbarMounted] = useState(false)
+  const [toolbarExiting, setToolbarExiting] = useState(false)
 
   const totals = calculateCartTotals(cart, addons)
   const checkoutIsValid = checkoutFormSchema.safeParse({
@@ -71,6 +75,32 @@ export function OnlineOrderSection({
         ? 67
         : 33
   const activeCheckoutStep = lastOrder ? 2 : checkoutIsValid && cart.length > 0 ? 1 : 0
+  const selectedCartItems = cart.filter((item) => selectedCartIds.includes(item.productId))
+  const comparisonProducts = selectedCartItems.map((item) => ({
+    product: getProductById(item.productId),
+    tier: item.tier,
+  }))
+
+  useEffect(() => {
+    if (selectedCartItems.length > 0) {
+      setToolbarMounted(true)
+      setToolbarExiting(false)
+      return;
+    }
+    if (!toolbarMounted) return;
+    setToolbarExiting(true)
+    const timer = window.setTimeout(() => {
+      setToolbarMounted(false)
+      setToolbarExiting(false)
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [selectedCartItems.length])
+
+  const toggleCartSelection = (productId: ProductId) => {
+    setSelectedCartIds((previous) => previous.includes(productId)
+      ? previous.filter((id) => id !== productId)
+      : [...previous, productId])
+  }
   const fieldValidity = {
     customerName: checkoutFormSchema.shape.customerName.safeParse(customerName).success,
     businessName: checkoutFormSchema.shape.businessName.safeParse(businessName).success,
@@ -240,6 +270,13 @@ export function OnlineOrderSection({
                     >
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-bg p-3.5">
                       <div className="flex items-center gap-3">
+                        <input
+                          aria-label={`Pilih ${prod.name}`}
+                          checked={selectedCartIds.includes(item.productId)}
+                          className="cart-item-select h-5 w-5 shrink-0"
+                          onChange={() => toggleCartSelection(item.productId)}
+                          type="checkbox"
+                        />
                         <ProductRealIcon icon={prod.icon} className="h-10 w-10 rounded-lg" />
                         <div>
                           <p className="text-sm font-bold text-text-main">{prod.name}</p>
@@ -593,6 +630,98 @@ export function OnlineOrderSection({
           )}
         </form>
       </div>
+
+      {toolbarMounted && (
+        <div
+          aria-hidden={selectedCartItems.length === 0}
+          aria-label="Aksi untuk item terpilih"
+          className={`floating-selection-toolbar${toolbarExiting ? " is-exiting" : ""}`}
+          inert={selectedCartItems.length === 0 ? "" : undefined}
+          role="toolbar"
+        >
+          <span aria-label={`${selectedCartItems.length} item terpilih`} className="floating-selection-toolbar__count">
+            {selectedCartItems.length}
+          </span>
+          <HoldToConfirmButton
+            label={`hapus ${selectedCartItems.length} item terpilih`}
+            onConfirm={() => {
+              selectedCartItems.forEach((item) => onRemoveItem(item.productId));
+              setSelectedCartIds([]);
+            }}
+          >
+            <Trash2 aria-hidden="true" className="h-4 w-4" />
+          </HoldToConfirmButton>
+          <button
+            aria-label="Simpan pilihan ke wishlist"
+            className="floating-selection-toolbar__action"
+            onClick={() => {
+              selectedCartItems.forEach((item) => {
+                onSaveToWishlist(item.productId);
+                onRemoveItem(item.productId);
+              });
+              setSelectedCartIds([]);
+            }}
+            type="button"
+          >
+            <Bookmark aria-hidden="true" className="h-4 w-4" />
+            <span>Wishlist</span>
+          </button>
+          <button
+            aria-label="Bandingkan pilihan"
+            className="floating-selection-toolbar__action"
+            onClick={() => setComparisonOpen(true)}
+            type="button"
+          >
+            <Scale aria-hidden="true" className="h-4 w-4" />
+            <span>Bandingkan</span>
+          </button>
+        </div>
+      )}
+
+      {comparisonOpen && (
+        <div
+          aria-label="Perbandingan pilihan"
+          aria-modal="true"
+          className="selection-comparison-backdrop"
+          role="dialog"
+        >
+          <div className="selection-comparison-dialog">
+            <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
+              <h3 className="text-base font-bold text-text-main">Perbandingan pilihan</h3>
+              <button
+                aria-label="Tutup perbandingan"
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-border"
+                onClick={() => setComparisonOpen(false)}
+                type="button"
+              >
+                <X aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border text-xs text-muted">
+                    <th className="px-3 py-2 font-semibold">Sistem</th>
+                    <th className="px-3 py-2 font-semibold">Paket</th>
+                    <th className="px-3 py-2 text-right font-semibold">Harga</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparisonProducts.map(({ product, tier }) => (
+                    <tr className="border-b border-border last:border-0" key={product.id}>
+                      <th className="px-3 py-3 font-semibold text-text-main">{product.name}</th>
+                      <td className="px-3 py-3 text-text-sub">{TIER_META[tier].label}</td>
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-text-main">
+                        {formatRupiah(product.prices[tier])}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
