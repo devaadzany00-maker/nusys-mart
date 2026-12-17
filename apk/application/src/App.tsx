@@ -70,7 +70,9 @@ function StorefrontContent() {
     productId: ProductId,
     origin?: { x: number; y: number },
   ) => {
-    setWishlist((prev) => prev.includes(productId) ? prev : [...prev, productId]);
+    setWishlist((prev) =>
+      prev.includes(productId) ? prev : [...prev, productId],
+    );
     if (origin) emitParticleBurst(origin);
   };
 

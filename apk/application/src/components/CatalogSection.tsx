@@ -31,8 +31,13 @@ export function CatalogSection({
   onInspectProduct: (productId: ProductId) => void;
 }) {
   const [category, setCategory] = useState<"all" | ProductCategory>("all");
+  const [displayedCategory, setDisplayedCategory] = useState<
+    "all" | ProductCategory
+  >("all");
   const [skeletonVisible, setSkeletonVisible] = useState(false);
   const [skeletonRevealing, setSkeletonRevealing] = useState(false);
+  const [transitioningOut, setTransitioningOut] = useState(false);
+  const replaceTimer = useRef<number | null>(null);
   const transitionTimer = useRef<number | null>(null);
   const revealTimer = useRef<number | null>(null);
   const [selectedTiers, setSelectedTiers] = useState<
@@ -48,16 +53,19 @@ export function CatalogSection({
   });
 
   const filtered =
-    category === "all"
+    displayedCategory === "all"
       ? PRODUCTS_CATALOG
-      : PRODUCTS_CATALOG.filter((p) => p.category === category);
+      : PRODUCTS_CATALOG.filter((p) => p.category === displayedCategory);
 
   useEffect(
     () => () => {
       if (transitionTimer.current !== null) {
         window.clearTimeout(transitionTimer.current);
       }
-      if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
+      if (replaceTimer.current !== null)
+        window.clearTimeout(replaceTimer.current);
+      if (revealTimer.current !== null)
+        window.clearTimeout(revealTimer.current);
     },
     [],
   );
@@ -67,17 +75,25 @@ export function CatalogSection({
     if (transitionTimer.current !== null) {
       window.clearTimeout(transitionTimer.current);
     }
+    if (replaceTimer.current !== null)
+      window.clearTimeout(replaceTimer.current);
     if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
     setCategory(nextCategory);
-    setSkeletonVisible(true);
+    setSkeletonVisible(false);
     setSkeletonRevealing(false);
-    transitionTimer.current = window.setTimeout(() => {
-      setSkeletonRevealing(true);
-      revealTimer.current = window.setTimeout(
-        () => setSkeletonVisible(false),
-        160,
-      );
-    }, 300);
+    setTransitioningOut(true);
+    replaceTimer.current = window.setTimeout(() => {
+      setDisplayedCategory(nextCategory);
+      setTransitioningOut(false);
+      setSkeletonVisible(true);
+      transitionTimer.current = window.setTimeout(() => {
+        setSkeletonRevealing(true);
+        revealTimer.current = window.setTimeout(
+          () => setSkeletonVisible(false),
+          160,
+        );
+      }, 300);
+    }, 140);
   };
 
   return (
@@ -101,7 +117,7 @@ export function CatalogSection({
           </div>
 
           <div
-            className="flex flex-wrap gap-1.5"
+            className="category-filter-strip flex flex-wrap gap-1.5"
             role="tablist"
             aria-label="Filter kategori produk"
           >
@@ -126,9 +142,9 @@ export function CatalogSection({
 
         {/* Grid 7 Produk dengan Spotlight Reveal */}
         <div
-          aria-busy={skeletonVisible}
+          aria-busy={skeletonVisible || transitioningOut}
           aria-label={skeletonVisible ? "Memuat katalog" : undefined}
-          className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+          className={`catalog-product-grid mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3${transitioningOut ? " is-exiting" : ""}`}
         >
           {filtered.map((product) => {
             const tier = selectedTiers[product.id];
@@ -137,14 +153,14 @@ export function CatalogSection({
             return (
               <article
                 key={product.id}
-                className="catalog-product-card flex flex-col justify-between border-b border-border bg-surface p-5"
+                className={`catalog-product-card flex flex-col justify-between border-b border-border bg-surface p-5${skeletonVisible ? " is-entering" : ""}`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <ProductRealIcon
                         icon={product.icon}
-                        className="h-12 w-12 shrink-0 rounded-xl"
+                        className="product-app-icon h-12 w-12 shrink-0"
                       />
                       <div>
                         <p className="mono-label text-muted">
@@ -155,7 +171,7 @@ export function CatalogSection({
                         </h3>
                       </div>
                     </div>
-                    <span className="rounded-lg bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-semibold text-text-sub">
+                    <span className="module-count-badge px-2.5 py-1">
                       {product.modulesCount} Modul
                     </span>
                   </div>
@@ -224,7 +240,10 @@ export function CatalogSection({
                       type="button"
                       onClick={(event) => {
                         onAddToCart(product.id, tier);
-                        emitParticleBurst({ x: event.clientX, y: event.clientY });
+                        emitParticleBurst({
+                          x: event.clientX,
+                          y: event.clientY,
+                        });
                       }}
                       className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-hover"
                     >

@@ -32,10 +32,7 @@ export function BuyerGuideDrawer({
       if (prefersReducedMotion()) {
         setPresent(false);
       } else {
-        timer = window.setTimeout(
-          () => setPresent(false),
-          MOTION_TOKENS.base,
-        );
+        timer = window.setTimeout(() => setPresent(false), MOTION_TOKENS.base);
       }
     }
 

@@ -27,10 +27,13 @@ export function TransitionPresence({
         frame = window.requestAnimationFrame(() => setEntered(true));
       } else {
         setEntered(false);
-        timer = window.setTimeout(() => {
-          setPresent(true);
-          frame = window.requestAnimationFrame(() => setEntered(true));
-        }, prefersReducedMotion() ? 0 : enterDelayMs);
+        timer = window.setTimeout(
+          () => {
+            setPresent(true);
+            frame = window.requestAnimationFrame(() => setEntered(true));
+          },
+          prefersReducedMotion() ? 0 : enterDelayMs,
+        );
       }
     } else if (present) {
       setEntered(false);

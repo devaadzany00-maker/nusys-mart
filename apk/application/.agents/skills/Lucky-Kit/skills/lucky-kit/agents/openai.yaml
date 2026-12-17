@@ -1,0 +1,6 @@
+interface:
+  display_name: "Lucky Kit"
+  short_description: "Align app ideas, specs, and codebase documentation"
+  default_prompt: "Use $lucky-kit to prepare my app idea for implementation with the relevant specifications, milestones, and actionable tasks, reusing existing documents or code where available."
+policy:
+  allow_implicit_invocation: true

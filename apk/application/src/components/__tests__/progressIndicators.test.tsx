@@ -1,9 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  CheckoutProgress,
-  PageProgressBar,
-} from "../ProgressIndicators";
+import { CheckoutProgress, PageProgressBar } from "../ProgressIndicators";
 
 describe("Progress indicators", () => {
   afterEach(() => {
@@ -30,13 +27,16 @@ describe("Progress indicators", () => {
     });
 
     render(<PageProgressBar />);
-    Object.defineProperty(window, "scrollY", { configurable: true, value: 500 });
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      value: 500,
+    });
     fireEvent.scroll(window);
 
     await waitFor(() =>
-      expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
-        "50",
-      ),
+      expect(
+        screen.getByRole("progressbar").getAttribute("aria-valuenow"),
+      ).toBe("50"),
     );
   });
 

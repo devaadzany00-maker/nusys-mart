@@ -26,15 +26,15 @@ export function SplitFlapHeadline({
   const current = PRODUCTS_CATALOG[index];
 
   return (
-    <div className="mt-4">
-      <div className="inline-flex flex-wrap items-center gap-3">
-        <span className="text-sm font-medium text-text-sub">
+    <div className="hero-sector-picker mt-5">
+      <div className="hero-sector-current-row flex flex-wrap items-center gap-3">
+        <span className="text-sm font-semibold text-text-sub">
           Siap pakai untuk:
         </span>
         <button
           type="button"
           onClick={() => onSelectSector?.(current.id)}
-          className="group inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 font-mono text-sm font-bold tracking-wider text-primary-accent transition-transform card-elevated"
+          className="hero-sector-current group inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-bold text-primary-accent transition-transform card-elevated"
           aria-live="polite"
         >
           <span
@@ -53,7 +53,7 @@ export function SplitFlapHeadline({
       </div>
 
       <div
-        className="mt-3 flex flex-wrap gap-1.5"
+        className="hero-sector-tabs mt-3 flex flex-wrap gap-2"
         role="tablist"
         aria-label="Pilih sektor usaha"
       >
@@ -67,7 +67,7 @@ export function SplitFlapHeadline({
               setIndex(idx);
               onSelectSector?.(item.id);
             }}
-            className={`min-h-[44px] rounded-lg px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+            className={`min-h-[44px] rounded-lg px-3 py-1 font-sans text-xs font-semibold transition-colors ${
               idx === index
                 ? "bg-primary text-white"
                 : "border border-border bg-surface/80 text-muted hover:text-text-main"

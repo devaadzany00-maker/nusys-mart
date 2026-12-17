@@ -9,7 +9,13 @@ describe("Swipe action row", () => {
       <SwipeActionRow
         actionCount={1}
         actions={(close) => (
-          <button type="button" onClick={() => { onRemove(); close(); }}>
+          <button
+            type="button"
+            onClick={() => {
+              onRemove();
+              close();
+            }}
+          >
             Hapus
           </button>
         )}
@@ -19,11 +25,19 @@ describe("Swipe action row", () => {
       </SwipeActionRow>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Tampilkan tindakan untuk AlurStok/i }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Tampilkan tindakan untuk AlurStok/i,
+      }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Hapus" }));
 
     expect(onRemove).toHaveBeenCalledOnce();
-    expect(screen.getByRole("button", { name: /Tampilkan tindakan untuk AlurStok/i }).getAttribute("aria-expanded")).toBe("false");
+    expect(
+      screen
+        .getByRole("button", { name: /Tampilkan tindakan untuk AlurStok/i })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
   });
 
   it("opens from a horizontal swipe without cancelling vertical scrolling", () => {
@@ -39,7 +53,9 @@ describe("Swipe action row", () => {
 
     const row = screen.getByTestId("swipe-action-row");
     fireEvent.touchStart(row, { touches: [{ clientX: 240, clientY: 20 }] });
-    fireEvent.touchEnd(row, { changedTouches: [{ clientX: 150, clientY: 22 }] });
+    fireEvent.touchEnd(row, {
+      changedTouches: [{ clientX: 150, clientY: 22 }],
+    });
 
     expect(screen.getByRole("button", { name: "Simpan" })).toBeTruthy();
   });

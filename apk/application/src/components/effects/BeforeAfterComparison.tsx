@@ -6,7 +6,7 @@ export function BeforeAfterComparison() {
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-5 card-elevated">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+      <div className="before-after-heading mb-4 flex flex-wrap items-center gap-2">
         <div>
           <p className="mono-label text-primary-accent">
             Before / After Operasional
@@ -15,23 +15,20 @@ export function BeforeAfterComparison() {
             Bandingkan cara lama dengan sistem sekali bayar
           </h2>
         </div>
-        <span className="font-mono text-xs font-semibold text-muted tabular-nums">
-          Posisi Banding: {split}%
-        </span>
       </div>
 
-      <div className="relative mt-4 overflow-hidden rounded-xl border border-border bg-bg">
+      <div className="relative overflow-hidden rounded-xl border border-border bg-bg">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* BEFORE */}
           <div
             className="border-b border-border bg-danger-soft/35 p-4 md:border-b-0 md:border-r"
             style={{ opacity: split > 15 ? 1 : 0.45 }}
           >
-            <div className="flex items-center justify-between">
+            <div className="before-after-pane-heading">
               <span className="rounded-md bg-danger-soft px-2.5 py-1 font-mono text-[11px] font-bold text-danger-text">
                 SEBELUM (CARA LAMA)
               </span>
-              <span className="font-mono text-xs font-bold text-danger-text tabular-nums">
+              <span className="before-after-price font-sans font-bold text-danger-text tabular-nums">
                 Rp 3.000.000+ / thn
               </span>
             </div>
@@ -65,11 +62,11 @@ export function BeforeAfterComparison() {
             className="bg-success-soft/35 p-4"
             style={{ opacity: split < 85 ? 1 : 0.45 }}
           >
-            <div className="flex items-center justify-between">
+            <div className="before-after-pane-heading">
               <span className="rounded-md bg-success-soft px-2.5 py-1 font-mono text-[11px] font-bold text-success-text">
                 SESUDAH (NUSYS MART)
               </span>
-              <span className="font-mono text-xs font-bold text-success-text tabular-nums">
+              <span className="before-after-price font-sans font-bold text-success-text tabular-nums">
                 Mulai Rp 49.000 Sekali Bayar
               </span>
             </div>

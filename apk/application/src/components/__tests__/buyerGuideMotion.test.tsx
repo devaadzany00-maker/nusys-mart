@@ -8,14 +8,14 @@ describe("Buyer guide drawer motion", () => {
     const view = render(<BuyerGuideDrawer open onClose={onClose} />);
 
     const dialog = screen.getByRole("dialog", { name: /Panduan Pembeli/i });
-    await waitFor(() =>
-      expect(dialog.className).toContain("is-entered"),
-    );
+    await waitFor(() => expect(dialog.className).toContain("is-entered"));
 
     fireEvent.click(screen.getByRole("button", { name: /Tutup panduan/i }));
     expect(onClose).toHaveBeenCalledOnce();
     view.rerender(<BuyerGuideDrawer open={false} onClose={onClose} />);
-    expect(screen.getByRole("dialog", { name: /Panduan Pembeli/i })).toBeTruthy();
+    expect(
+      screen.getByRole("dialog", { name: /Panduan Pembeli/i }),
+    ).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {
       timeout: 500,
     });

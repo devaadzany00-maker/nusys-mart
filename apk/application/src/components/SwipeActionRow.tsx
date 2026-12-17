@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type TouchEvent,
+} from "react";
 import { MoreHorizontal } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -48,7 +55,11 @@ export function SwipeActionRow({
       data-testid="swipe-action-row"
       onTouchEnd={handleTouchEnd}
       onTouchStart={handleTouchStart}
-      style={{ "--swipe-action-width": `${Math.max(1, actionCount) * 54}px` } as CSSProperties}
+      style={
+        {
+          "--swipe-action-width": `${Math.max(1, actionCount) * 54}px`,
+        } as CSSProperties
+      }
     >
       <div
         aria-hidden={!open}

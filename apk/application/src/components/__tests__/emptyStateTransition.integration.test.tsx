@@ -44,7 +44,9 @@ describe("Cart and wishlist empty states", () => {
     const view = render(<OnlineOrderSection {...props} />);
 
     await act(async () => vi.advanceTimersByTimeAsync(180));
-    fireEvent.click(screen.getByRole("button", { name: /Hapus AlurKost dari wishlist/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Hapus AlurKost dari wishlist/i }),
+    );
     expect(onRemoveFromWishlist).toHaveBeenCalledWith("alurkost");
     view.rerender(<OnlineOrderSection {...props} wishlist={[]} />);
 

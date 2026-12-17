@@ -30,7 +30,8 @@ export function InteractiveShowroomSection({
       if (transitionTimer.current !== null) {
         window.clearTimeout(transitionTimer.current);
       }
-      if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
+      if (revealTimer.current !== null)
+        window.clearTimeout(revealTimer.current);
     },
     [],
   );
@@ -87,7 +88,10 @@ export function InteractiveShowroomSection({
                 : "border border-border bg-surface text-text-sub hover:bg-surface-2 hover:text-text-main"
             }`}
           >
-            <ProductRealIcon icon={p.icon} className="h-5 w-5 rounded" />
+            <ProductRealIcon
+              icon={p.icon}
+              className="product-app-icon h-5 w-5"
+            />
             <span>{p.name}</span>
           </button>
         ))}
@@ -100,7 +104,7 @@ export function InteractiveShowroomSection({
               <div className="flex items-center gap-3">
                 <ProductRealIcon
                   icon={active.icon}
-                  className="h-12 w-12 rounded-xl"
+                  className="product-app-icon h-12 w-12"
                 />
                 <div>
                   <p className="mono-label text-muted">{active.sectorLabel}</p>

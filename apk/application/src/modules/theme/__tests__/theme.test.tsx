@@ -14,9 +14,7 @@ function Probe() {
       <span data-testid="mode">{theme}</span>
       <button
         type="button"
-        onClick={(event) =>
-          toggleTheme({ x: event.clientX, y: event.clientY })
-        }
+        onClick={(event) => toggleTheme({ x: event.clientX, y: event.clientY })}
       >
         Switch
       </button>
@@ -96,7 +94,9 @@ describe("ThemeProvider Dual Mode AlurSuite", () => {
     expect(startViewTransition).toHaveBeenCalledOnce();
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     await waitFor(() => expect(animate).toHaveBeenCalledOnce());
-    expect(animate.mock.calls[0][0][0].clipPath).toContain("circle(0px at 120px 80px)");
+    expect(animate.mock.calls[0][0][0].clipPath).toContain(
+      "circle(0px at 120px 80px)",
+    );
   });
 
   it("memakai fallback transisi warna tanpa View Transitions API", async () => {
@@ -111,7 +111,9 @@ describe("ThemeProvider Dual Mode AlurSuite", () => {
     fireEvent.click(screen.getByText("Switch"));
 
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(document.documentElement.classList.contains("theme-transitioning")).toBe(true);
+    expect(
+      document.documentElement.classList.contains("theme-transitioning"),
+    ).toBe(true);
   });
 
   it("menghindari reveal View Transitions ketika reduced motion aktif", () => {

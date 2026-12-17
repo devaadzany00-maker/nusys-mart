@@ -1,4 +1,4 @@
-import { MessageCircle, Store } from "lucide-react";
+import { MessageCircle, Minus, Plus, Store } from "lucide-react";
 import {
   PRODUCTS_CATALOG,
   STORE_HOURS,
@@ -26,16 +26,20 @@ export function FaqAndFooterSection({
             Pertanyaan yang Sering Ditanyakan Pemilik Usaha
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="faq-grid mt-8 grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             {STORE_FAQS.map((item) => (
               <details
                 key={item.q}
-                className="group rounded-2xl border border-border bg-surface p-4 card-elevated"
+                className="faq-item group rounded-2xl border border-border bg-surface p-4 card-elevated"
               >
-                <summary className="cursor-pointer list-none text-sm font-bold text-text-main">
-                  {item.q}
+                <summary className="faq-question cursor-pointer list-none text-sm font-bold text-text-main">
+                  <span>{item.q}</span>
+                  <span aria-hidden="true" className="faq-toggle-icon">
+                    <Plus className="faq-icon-plus h-4 w-4" />
+                    <Minus className="faq-icon-minus h-4 w-4" />
+                  </span>
                 </summary>
-                <p className="mt-2.5 text-xs leading-relaxed text-text-sub">
+                <p className="faq-answer mt-2.5 text-xs leading-relaxed text-text-sub">
                   {item.a}
                 </p>
               </details>

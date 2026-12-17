@@ -14,9 +14,10 @@ export function PageProgressBar() {
       frame = window.requestAnimationFrame(() => {
         const scrollableHeight =
           document.documentElement.scrollHeight - window.innerHeight;
-        const next = scrollableHeight > 0
-          ? Math.round((window.scrollY / scrollableHeight) * 100)
-          : 0;
+        const next =
+          scrollableHeight > 0
+            ? Math.round((window.scrollY / scrollableHeight) * 100)
+            : 0;
         setProgress(Math.max(0, Math.min(100, next)));
       });
     };

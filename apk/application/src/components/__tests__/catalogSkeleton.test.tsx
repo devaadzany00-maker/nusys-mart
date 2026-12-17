@@ -15,8 +15,15 @@ describe("Catalog skeleton transitions", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("tab", { name: /Ritel, Gudang & Apotek/i }));
+    fireEvent.click(
+      screen.getByRole("tab", { name: /Ritel, Gudang & Apotek/i }),
+    );
 
+    expect(screen.getAllByRole("article")).toHaveLength(7);
+    expect(
+      document.querySelector(".catalog-product-grid")?.className,
+    ).toContain("is-exiting");
+    await act(async () => vi.advanceTimersByTimeAsync(140));
     expect(screen.getAllByTestId("product-skeleton")).toHaveLength(3);
     await act(async () => vi.advanceTimersByTimeAsync(299));
     expect(screen.getAllByTestId("product-skeleton")).toHaveLength(3);

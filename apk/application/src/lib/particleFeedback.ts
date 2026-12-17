@@ -29,7 +29,11 @@ export function emitParticleBurst(origin: { x: number; y: number }): number {
             transform: `translate(calc(-50% + ${Math.cos(angle) * distance}px), calc(-50% + ${Math.sin(angle) * distance}px)) scale(0.35)`,
           },
         ],
-        { duration: MOTION_TOKENS.base + 140, easing: MOTION_TOKENS.revealEasing, fill: "forwards" },
+        {
+          duration: MOTION_TOKENS.base + 140,
+          easing: MOTION_TOKENS.revealEasing,
+          fill: "forwards",
+        },
       );
       animation.onfinish = () => particle.remove();
       animation.oncancel = () => particle.remove();

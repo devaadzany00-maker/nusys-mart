@@ -3,7 +3,9 @@ import { emitParticleBurst } from "../particleFeedback";
 
 describe("Particle feedback", () => {
   afterEach(() => {
-    document.querySelectorAll(".particle-burst").forEach((node) => node.remove());
+    document
+      .querySelectorAll(".particle-burst")
+      .forEach((node) => node.remove());
     vi.restoreAllMocks();
     vi.useRealTimers();
   });

@@ -24,7 +24,11 @@ describe("Cart and order history swipe actions", () => {
   it("moves a cart item into the wishlist or removes it from the keyboard menu", () => {
     render(<OnlineOrderSection {...baseProps} />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Tampilkan tindakan untuk AlurStok/i }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Tampilkan tindakan untuk AlurStok/i,
+      }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Simpan ke wishlist" }));
 
     expect(baseProps.onSaveToWishlist).toHaveBeenCalledWith("alurstok");
@@ -44,14 +48,26 @@ describe("Cart and order history swipe actions", () => {
     });
     render(<OnlineOrderSection {...baseProps} />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Tampilkan tindakan untuk draf ORD-20261215-1234/i }));
-    expect(screen.getByRole("link", { name: /Buka draf ORD-20261215-1234 di WhatsApp/i })).toBeTruthy();
-    const holdButton = screen.getByRole("button", { name: /Tahan untuk hapus draf ORD-20261215-1234/i });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Tampilkan tindakan untuk draf ORD-20261215-1234/i,
+      }),
+    );
+    expect(
+      screen.getByRole("link", {
+        name: /Buka draf ORD-20261215-1234 di WhatsApp/i,
+      }),
+    ).toBeTruthy();
+    const holdButton = screen.getByRole("button", {
+      name: /Tahan untuk hapus draf ORD-20261215-1234/i,
+    });
     fireEvent.pointerDown(holdButton, { pointerId: 1 });
     act(() => vi.advanceTimersByTime(900));
     act(() => vi.advanceTimersByTime(180));
 
-    expect(window.localStorage.getItem("alursuite_order_history_v1")).toBe("[]");
+    expect(window.localStorage.getItem("alursuite_order_history_v1")).toBe(
+      "[]",
+    );
     expect(screen.queryByText("ORD-20261215-1234")).toBeNull();
     vi.useRealTimers();
   });

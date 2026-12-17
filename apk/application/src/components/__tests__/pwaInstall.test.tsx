@@ -7,6 +7,7 @@ describe("PwaInstallButton Nusys Mart", () => {
     render(<PwaInstallButton />);
     const btn = screen.getByRole("button", { name: /Instal Nusys Mart/i });
     expect(btn).toBeTruthy();
+    expect(screen.getByText("Pasang App")).toBeTruthy();
     fireEvent.click(btn);
     expect(
       screen.getByRole("dialog", { name: /Cara Pasang Nusys Mart/i }),

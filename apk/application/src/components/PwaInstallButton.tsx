@@ -47,10 +47,10 @@ export function PwaInstallButton() {
         type="button"
         onClick={handleClick}
         aria-label="Instal Nusys Mart"
-        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-main hover:bg-surface-2"
+        className="nav-install-button inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-main hover:bg-surface-2"
       >
         <Download className="h-4 w-4 text-primary-accent" />
-        <span className="hidden xl:inline">Instal Aplikasi</span>
+        <span>Pasang App</span>
       </button>
 
       {showManualModal && (

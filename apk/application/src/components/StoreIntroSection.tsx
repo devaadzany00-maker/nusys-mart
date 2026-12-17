@@ -90,8 +90,8 @@ export function StoreIntroSection() {
                 key={item.title}
                 className="rounded-2xl border border-border bg-surface p-5 card-elevated"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2 text-primary-accent">
-                  <Icon className="h-5 w-5" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2 text-primary-accent">
+                  <Icon className="h-6 w-6" />
                 </div>
                 <h3 className="mt-4 text-base font-bold text-text-main">
                   {item.title}

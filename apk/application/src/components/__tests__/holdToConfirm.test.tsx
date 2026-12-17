@@ -15,7 +15,9 @@ describe("Hold to confirm", () => {
         Hapus
       </HoldToConfirmButton>,
     );
-    const button = screen.getByRole("button", { name: /Tahan untuk hapus produk/i });
+    const button = screen.getByRole("button", {
+      name: /Tahan untuk hapus produk/i,
+    });
 
     fireEvent.keyDown(button, { key: " " });
     await act(async () => vi.advanceTimersByTimeAsync(899));
@@ -35,7 +37,9 @@ describe("Hold to confirm", () => {
         Hapus
       </HoldToConfirmButton>,
     );
-    const button = screen.getByRole("button", { name: /Tahan untuk hapus draft/i });
+    const button = screen.getByRole("button", {
+      name: /Tahan untuk hapus draft/i,
+    });
 
     fireEvent.pointerDown(button, { pointerId: 1 });
     await act(async () => vi.advanceTimersByTimeAsync(400));

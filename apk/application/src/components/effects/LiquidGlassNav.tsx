@@ -22,8 +22,11 @@ export function LiquidGlassNav({
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-2xl px-4 py-2.5 liquid-glass-surface shadow-sm">
-        <a href="#top" className="flex items-center gap-2.5">
+      <div className="liquid-glass-nav-shell mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-2xl px-4 py-2.5 liquid-glass-surface shadow-sm">
+        <a
+          href="#top"
+          className="liquid-glass-nav-brand flex items-center gap-2.5"
+        >
           <span
             className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white"
             aria-hidden="true"
@@ -64,13 +67,13 @@ export function LiquidGlassNav({
           </a>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="liquid-glass-nav-actions flex items-center gap-2">
           <PwaInstallButton />
           <button
             type="button"
             onClick={onOpenGuide}
             aria-label="Buka panduan pemesanan"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-main hover:bg-surface-2"
+            className="nav-guide-button inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-main hover:bg-surface-2"
           >
             <HelpCircle className="h-4 w-4 text-primary-accent" />
             <span className="hidden md:inline">Cara Pesan</span>
@@ -78,10 +81,11 @@ export function LiquidGlassNav({
 
           <a
             href="#pesan-online"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-hover"
+            aria-label={`Pesanan, ${cartCount} item`}
+            className="nav-cart-button inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-hover"
           >
             <ShoppingBag className="h-4 w-4" />
-            <span>Pesanan</span>
+            <span className="nav-cart-label">Pesanan</span>
             <span className="rounded-full bg-white/20 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
               {cartCount}
             </span>
@@ -108,7 +112,7 @@ export function LiquidGlassNav({
                 ? "Beralih ke mode terang"
                 : "Beralih ke mode gelap"
             }
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface text-text-main hover:bg-surface-2"
+            className="nav-theme-button flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface text-text-main hover:bg-surface-2"
           >
             {theme === "dark" ? (
               <Sun className="h-4 w-4" />
